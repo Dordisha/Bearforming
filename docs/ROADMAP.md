@@ -117,3 +117,9 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Synthetic persistence, isolation, gating, revocation and duplicate-name influence regressions.
 - [ ] Numeric history application remains gated on unit/date precision and source-conflict reconciliation; familiarity does not prescribe loads or infer recovery timing.
 - [ ] Vet BF-T17 familiarity opt-in/revocation/reset refinement before native execution.
+
+## December 2 increment
+- [x] Sequential parsed JSON-part regression with interleaved review/persistence, duplicate identity, distinct source dates and no activity inference.
+- [x] Import guidance now names numbered JSON parts, one-at-a-time selection, 50 MB per-file limit and no ZIP support.
+- [ ] Owner-vet existing BF-T17 picker/reopen refinement; no native execution or priority change.
+- [ ] Continue source-conflict reconciliation and unit/date-safe numeric history application.

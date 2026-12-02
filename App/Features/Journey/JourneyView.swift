@@ -11,8 +11,8 @@ struct JourneyView: View {
             List {
                 Section("Your timeline") {
                     Button("Add weight, cardio, ride or milestone") { draft = JourneyEntry() }
-                    Button("Import ChatGPT conversations.json") { importer = true }
-                    Text("Imports stay pending until you review dates, units and whether activity was completed. Original message text is retained. Nothing is uploaded.").font(.caption)
+                    Button("Import ChatGPT conversation JSON") { importer = true }
+                    Text("Select conversations.json or a numbered conversation JSON part, one file at a time (up to 50 MB per file). Extract ZIP files first; ZIP import is not supported. Imports stay pending until reviewed. Original message text is retained; nothing is uploaded.").font(.caption)
                     ForEach((store.state.entries ?? []).sorted { $0.date > $1.date }) { entry in
                         Button { draft = entry } label: {
                             VStack(alignment: .leading) {
@@ -52,13 +52,13 @@ struct JourneyView: View {
                     let access = url.startAccessingSecurityScopedResource()
                     defer { if access { url.stopAccessingSecurityScopedResource() } }
                     let data = try Data(contentsOf: url)
-                    guard data.count <= 50_000_000 else { importMessage = "Use an export under 50 MB for this version."; return }
+                    guard data.count <= 50_000_000 else { importMessage = "Choose a JSON part up to 50 MB (50,000,000 bytes). ZIP import is not supported."; return }
                     let incoming = try ChatImport.extract(data)
                     var summary = ImportSummary()
                     store.update { state in summary = state.stageImportedEntries(incoming) }
                     if store.loaded && store.error == nil {
                         importMessage = incoming.isEmpty
-                            ? "No matching fitness messages found. Choose conversations.json from your export."
+                            ? "No matching fitness messages found. Choose conversations.json or a numbered conversation JSON part from your extracted export."
                             : summary.message
                     }
                 } catch { importMessage = "Could not read this export. Your existing history was preserved." }

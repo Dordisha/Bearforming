@@ -9,6 +9,50 @@ final class ImportMergeTests: XCTestCase {
         entry.category = "Imported conversation"
         return entry
     }
+    func testSequentialExportPartsPreserveSourceDatesAndReviewAcrossPersistence() throws {
+        func conversation(_ id: String, _ messageID: String, _ date: Double, _ text: String) -> [String: Any] {
+            ["id": id, "title": "Synthetic export part", "mapping": [messageID: ["message": [
+                "id": messageID, "create_time": date, "author": ["role": "user"],
+                "content": ["parts": [text]]
+            ]]]]
+        }
+        let first = conversation("synthetic-a", "same-message", 1_000, "Workout on 2030-04-10: seated row completed; amounts unknown.")
+        let duplicate = conversation("synthetic-a", "same-message", 99_000, "Changed export recap: gym plan.")
+        let second = conversation("synthetic-b", "same-message", 90_000, "Workout on 2030-04-11: cycling completed; duration unknown.")
+        let firstData = try JSONSerialization.data(withJSONObject: [first])
+        let secondData = try JSONSerialization.data(withJSONObject: [duplicate, second])
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        var state = FitnessState(); state.preparePreviewIfNeeded(now: now)
+        state.active = Workout(exercises: [Exercise(name: "Leg press")])
+        let baseline = state
+        XCTAssertEqual(state.stageImportedEntries(try ChatImport.extract(firstData)).added, 1)
+        var reviewed = try XCTUnwrap(state.entries?.first)
+        reviewed.text = "Synthetic owner review: keep amounts unresolved"
+        reviewed.approved = true; reviewed.status = "completed"; reviewed.category = "Lifting"
+        reviewed.date = Date(timeIntervalSince1970: 2_000) // Explicit review date differs from original message date.
+        state.saveJourneyEntry(reviewed)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let repository = StateRepository(url: directory.appendingPathComponent("state.json"))
+        try repository.save(state); state = try repository.load()
+        let summary = state.stageImportedEntries(try ChatImport.extract(secondData))
+        XCTAssertEqual(summary.added, 1); XCTAssertEqual(summary.duplicates, 1); XCTAssertEqual(summary.invalid, 0)
+        try repository.save(state); state = try repository.load()
+        XCTAssertEqual(state.entries?.count, 2)
+        XCTAssertEqual(state.entries?.first(where: { $0.sourceID == "synthetic-a:same-message" }), reviewed)
+        let added = try XCTUnwrap(state.entries?.first(where: { $0.sourceID == "synthetic-b:same-message" }))
+        XCTAssertEqual(reviewed.originalTimestamp, 1_000)
+        XCTAssertTrue(reviewed.originalText!.contains("2030-04-10"))
+        XCTAssertEqual(added.originalTimestamp, 90_000); XCTAssertEqual(added.date, Date(timeIntervalSince1970: 90_000))
+        XCTAssertTrue(added.originalText!.contains("2030-04-11"))
+        XCTAssertFalse(added.approved); XCTAssertEqual(added.status, "unclear"); XCTAssertNil(added.liftingOccurrences)
+        XCTAssertEqual(state.active, baseline.active); XCTAssertEqual(state.history, baseline.history)
+        XCTAssertEqual(state.plannedExercises, baseline.plannedExercises)
+        XCTAssertEqual(SessionPreviewSummary(state: state, now: now).explanation, SessionPreviewSummary(state: baseline, now: now).explanation)
+        let saved = state
+        let repeated = state.stageImportedEntries(try ChatImport.extract(secondData))
+        XCTAssertEqual(repeated.added, 0); XCTAssertEqual(repeated.duplicates, 2); XCTAssertEqual(state, saved)
+    }
     func testRepeatedBatchAddsOnceAndReportsDuplicates() throws {
         var state = FitnessState()
         let entry = note("chat:message")
