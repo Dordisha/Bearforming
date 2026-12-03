@@ -37,6 +37,7 @@ final class ImportMergeTests: XCTestCase {
         try repository.save(state); state = try repository.load()
         let summary = state.stageImportedEntries(try ChatImport.extract(secondData))
         XCTAssertEqual(summary.added, 1); XCTAssertEqual(summary.duplicates, 1); XCTAssertEqual(summary.invalid, 0)
+        XCTAssertEqual(summary.changedDuplicates, 1)
         try repository.save(state); state = try repository.load()
         XCTAssertEqual(state.entries?.count, 2)
         XCTAssertEqual(state.entries?.first(where: { $0.sourceID == "synthetic-a:same-message" }), reviewed)
@@ -52,12 +53,14 @@ final class ImportMergeTests: XCTestCase {
         let saved = state
         let repeated = state.stageImportedEntries(try ChatImport.extract(secondData))
         XCTAssertEqual(repeated.added, 0); XCTAssertEqual(repeated.duplicates, 2); XCTAssertEqual(state, saved)
+        XCTAssertEqual(repeated.changedDuplicates, 1)
     }
     func testRepeatedBatchAddsOnceAndReportsDuplicates() throws {
         var state = FitnessState()
         let entry = note("chat:message")
         let first = state.stageImportedEntries([entry, entry])
         XCTAssertEqual(first.added, 1); XCTAssertEqual(first.duplicates, 1)
+        XCTAssertEqual(first.changedDuplicates, 0)
         let saved = state
         let second = state.stageImportedEntries([entry])
         XCTAssertEqual(second.added, 0); XCTAssertEqual(second.duplicates, 1)
@@ -72,7 +75,60 @@ final class ImportMergeTests: XCTestCase {
         var state = FitnessState(); state.entries = [reviewed]
         let summary = state.stageImportedEntries([note("chat:message", text: "Changed export")])
         XCTAssertEqual(summary.duplicates, 1)
+        XCTAssertEqual(summary.changedDuplicates, 1)
         XCTAssertEqual(state.entries, [reviewed])
+    }
+    func testSourceEvidenceChangesAreReportedWithoutApplyingThem() throws {
+        var original = note("synthetic:source")
+        original.originalRole = "user"; original.originalParentSourceID = "synthetic:parent"
+        original.approved = true; original.status = "completed"
+        var variants = [JourneyEntry]()
+        var changed = original; changed.originalText = "Synthetic changed workout"; variants.append(changed)
+        changed = original; changed.originalTimestamp = 2_000; variants.append(changed)
+        changed = original; changed.originalRole = "assistant"; variants.append(changed)
+        changed = original; changed.originalParentSourceID = "synthetic:other"; variants.append(changed)
+        changed = original; changed.originalTimestamp = nil; variants.append(changed)
+        changed = original; changed.originalText = nil; variants.append(changed)
+        for candidate in variants {
+            var state = FitnessState(); state.entries = [original]; state.preparePreviewIfNeeded()
+            let before = state
+            let summary = state.stageImportedEntries([candidate])
+            XCTAssertEqual(summary.added, 0); XCTAssertEqual(summary.duplicates, 1)
+            XCTAssertEqual(summary.changedDuplicates, 1); XCTAssertEqual(summary.invalid, 0)
+            XCTAssertTrue(summary.message.contains("Incoming differences were not saved or applied"))
+            XCTAssertEqual(state, before)
+            let restored = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
+            XCTAssertEqual(restored, before)
+        }
+    }
+    func testOwnerReviewEditsAndExportTitleDoNotCountAsSourceChanges() {
+        let incoming = note("synthetic:review")
+        var reviewed = incoming
+        reviewed.text = "Explicit owner correction"; reviewed.approved = true
+        reviewed.status = "completed"; reviewed.category = "Lifting"
+        reviewed.date = Date(timeIntervalSince1970: 5_000)
+        reviewed.source = "Renamed conversation title"
+        var occurrence = LiftingOccurrence(); occurrence.movement = "Seated row"
+        reviewed.liftingOccurrences = [occurrence]
+        var state = FitnessState(); state.entries = [reviewed]
+        let summary = state.stageImportedEntries([incoming])
+        XCTAssertEqual(summary.duplicates, 1); XCTAssertEqual(summary.changedDuplicates, 0)
+        XCTAssertFalse(summary.message.contains("Incoming differences"))
+        XCTAssertEqual(state.entries, [reviewed])
+    }
+    func testChangedDuplicatesWithinOneBatchAndLegacyRepeatedIDsKeepFirstEvidence() {
+        let first = note("synthetic:batch")
+        let changed = note("synthetic:batch", text: "Synthetic different gym note")
+        var state = FitnessState()
+        let summary = state.stageImportedEntries([first, changed, first])
+        XCTAssertEqual(summary.added, 1); XCTAssertEqual(summary.duplicates, 2)
+        XCTAssertEqual(summary.changedDuplicates, 1); XCTAssertEqual(state.entries, [first])
+        // Older persisted duplicate identities must neither crash nor overwrite a record.
+        state.entries = [first, changed]
+        let before = state
+        let repeated = state.stageImportedEntries([first, changed])
+        XCTAssertEqual(repeated.added, 0); XCTAssertEqual(repeated.duplicates, 2)
+        XCTAssertEqual(repeated.changedDuplicates, 1); XCTAssertEqual(state, before)
     }
     func testNewCandidatesRemainPendingWithoutChangingWorkoutOrPreview() {
         var state = FitnessState(); state.refreshPreview()

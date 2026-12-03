@@ -123,3 +123,9 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Import guidance now names numbered JSON parts, one-at-a-time selection, 50 MB per-file limit and no ZIP support.
 - [ ] Owner-vet existing BF-T17 picker/reopen refinement; no native execution or priority change.
 - [ ] Continue source-conflict reconciliation and unit/date-safe numeric history application.
+
+## December 3 increment
+- [x] Import result distinguishes changed source evidence among skipped duplicate identities while preserving saved evidence, edits and approval.
+- [x] Synthetic source-field, review-only, same-batch and legacy duplicate regressions; sequential numbered-export coverage retained.
+- [ ] Add explicit source-variant review/resolution; incoming differences are currently disclosed but not retained or applied.
+- [ ] Unit/date-safe numeric history application and owner-vetted BF-T17 native acceptance remain outstanding.

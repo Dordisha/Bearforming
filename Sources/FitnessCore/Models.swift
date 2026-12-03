@@ -176,16 +176,27 @@ public struct FitnessState: Codable, Equatable {
     @discardableResult
     public mutating func stageImportedEntries(_ incoming: [JourneyEntry]) -> ImportSummary {
         var saved = entries ?? []
-        var known = Set(saved.map(\.sourceID))
+        // Keep the first saved record even if a legacy state contains repeated IDs.
+        var known = [String: JourneyEntry]()
+        for entry in saved where known[entry.sourceID] == nil { known[entry.sourceID] = entry }
         var summary = ImportSummary()
         for var entry in incoming {
             guard !entry.sourceID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 summary.invalid += 1; continue
             }
-            guard known.insert(entry.sourceID).inserted else {
-                summary.duplicates += 1; continue
+            if let existing = known[entry.sourceID] {
+                summary.duplicates += 1
+                // Compare source evidence only, never the owner's editable review.
+                if existing.originalText != entry.originalText
+                    || existing.originalTimestamp != entry.originalTimestamp
+                    || existing.originalRole != entry.originalRole
+                    || existing.originalParentSourceID != entry.originalParentSourceID {
+                    summary.changedDuplicates += 1
+                }
+                continue
             }
             entry.approved = false
+            known[entry.sourceID] = entry
             saved.append(entry)
             summary.added += 1
         }
@@ -291,9 +302,13 @@ public struct ImportSummary: Equatable {
     public var added = 0
     public var duplicates = 0
     public var invalid = 0
+    /// Subset of duplicates whose original source evidence differs; never applied.
+    public var changedDuplicates = 0
     public init() {}
     public var message: String {
-        "Added \(added) notes for review. Skipped \(duplicates) duplicates and \(invalid) records without message identity. Existing records were preserved."
+        let result = "Added \(added) notes for review. Skipped \(duplicates) duplicates and \(invalid) records without message identity. Existing records were preserved."
+        guard changedDuplicates > 0 else { return result }
+        return result + " Of those duplicates, \(changedDuplicates) had different source text, dates or authorship links. Incoming differences were not saved or applied; your saved evidence, edits and approvals were kept."
     }
 }
 
