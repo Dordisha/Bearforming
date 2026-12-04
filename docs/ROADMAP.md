@@ -129,3 +129,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Synthetic source-field, review-only, same-batch and legacy duplicate regressions; sequential numbered-export coverage retained.
 - [ ] Add explicit source-variant review/resolution; incoming differences are currently disclosed but not retained or applied.
 - [ ] Unit/date-safe numeric history application and owner-vetted BF-T17 native acceptance remain outstanding.
+
+## December 4 increment
+- [x] Enforce existing JSON per-file size limit during reading, before parsing/state updates; close streams and preserve history on rejection.
+- [x] Synthetic byte-boundary, multi-chunk, import isolation/retry and empty/missing-file regressions.
+- [ ] BF-T17 native picker/size/reopen refinement remains pending owner vetting; source-variant resolution and numeric history remain outstanding.

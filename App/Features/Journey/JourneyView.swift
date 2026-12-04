@@ -51,8 +51,7 @@ struct JourneyView: View {
                     let url = try result.get()
                     let access = url.startAccessingSecurityScopedResource()
                     defer { if access { url.stopAccessingSecurityScopedResource() } }
-                    let data = try Data(contentsOf: url)
-                    guard data.count <= 50_000_000 else { importMessage = "Choose a JSON part up to 50 MB (50,000,000 bytes). ZIP import is not supported."; return }
+                    let data = try ChatImport.readFile(url)
                     let incoming = try ChatImport.extract(data)
                     var summary = ImportSummary()
                     store.update { state in summary = state.stageImportedEntries(incoming) }
@@ -61,6 +60,8 @@ struct JourneyView: View {
                             ? "No matching fitness messages found. Choose conversations.json or a numbered conversation JSON part from your extracted export."
                             : summary.message
                     }
+                } catch ChatImport.FileReadError.tooLarge {
+                    importMessage = "Choose a JSON part up to 50 MB (50,000,000 bytes). ZIP import is not supported. Your existing history was preserved."
                 } catch { importMessage = "Could not read this export. Your existing history was preserved." }
             }
             .alert("Import", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) { Button("OK") { importMessage = nil } } message: { Text(importMessage ?? "") }

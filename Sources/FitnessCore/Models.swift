@@ -676,6 +676,25 @@ public struct SessionPreviewSummary {
 }
 
 public enum ChatImport {
+    public static let maximumFileBytes = 50_000_000
+    public enum FileReadError: Error { case tooLarge, unreadable }
+
+    /// Bound memory before parsing, including files whose size metadata is absent or stale.
+    public static func readFile(_ url: URL, maximumBytes: Int = maximumFileBytes) throws -> Data {
+        guard maximumBytes >= 0 else { throw FileReadError.tooLarge }
+        guard let stream = InputStream(url: url) else { throw FileReadError.unreadable }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 16_384)
+        while true {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count >= 0 else { throw stream.streamError ?? FileReadError.unreadable }
+            if count == 0 { return data }
+            guard count <= maximumBytes - data.count else { throw FileReadError.tooLarge }
+            data.append(contentsOf: buffer.prefix(count))
+        }
+    }
     /// Keep direct owner corrections even when they omit an exercise keyword.
     /// Follow only this message's ancestry; unrelated branches are not evidence.
     private static func isOwnerFollowup(_ text: String) -> Bool {
