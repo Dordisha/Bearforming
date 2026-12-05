@@ -95,10 +95,12 @@ final class ImportMergeTests: XCTestCase {
             let summary = state.stageImportedEntries([candidate])
             XCTAssertEqual(summary.added, 0); XCTAssertEqual(summary.duplicates, 1)
             XCTAssertEqual(summary.changedDuplicates, 1); XCTAssertEqual(summary.invalid, 0)
-            XCTAssertTrue(summary.message.contains("Incoming differences were not saved or applied"))
-            XCTAssertEqual(state, before)
+            XCTAssertTrue(summary.message.contains("but not applied"))
+            XCTAssertEqual(state.importSourceVariants, [ImportSourceVariant(candidate)])
             let restored = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
-            XCTAssertEqual(restored, before)
+            XCTAssertEqual(restored, state)
+            var activity = restored; activity.importSourceVariants = nil
+            XCTAssertEqual(activity, before)
         }
     }
     func testOwnerReviewEditsAndExportTitleDoNotCountAsSourceChanges() {

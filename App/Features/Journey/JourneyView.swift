@@ -23,6 +23,9 @@ struct JourneyView: View {
                                     Text("Duration: \(entry.durationMinutes.map { "\($0) min" } ?? "unknown") · Effort: \(entry.cardioEffort ?? "unknown")").font(.caption)
                                 }
                                 Text(entry.approved ? "Reviewed • \(entry.status)" : "Needs review • \(entry.status)").font(.caption)
+                                if (store.state.importSourceVariants ?? []).contains(where: { $0.sourceID == entry.sourceID }) {
+                                    Text("Alternative source available • not applied").font(.caption)
+                                }
                             }
                         }.foregroundStyle(.primary)
                     }
@@ -70,7 +73,7 @@ struct JourneyView: View {
                     store.update { $0.saveJourneyEntry(updated) }
                     if store.error == nil { draft = nil }
                 } remove: {
-                    store.update { $0.entries?.removeAll { $0.id == entry.id } }
+                    store.update { $0.deleteJourneyEntry(entry) }
                     if store.error == nil { draft = nil }
                 }
             }
@@ -132,6 +135,20 @@ struct EntryEditor: View {
                         Text("Reply to: \(parent)").font(.caption).textSelection(.enabled)
                     }
                     if let original = entry.originalText { DisclosureGroup("Original message") { Text(original).textSelection(.enabled) } }
+                    let variants = (store.state.importSourceVariants ?? []).filter { $0.sourceID == entry.sourceID }
+                    if !variants.isEmpty {
+                        Text("Alternative exports are retained for comparison only. They do not replace this record or influence workouts. Resolve any differences explicitly in your review; automatic replacement is not available.").font(.caption)
+                        ForEach(Array(variants.enumerated()), id: \.offset) { index, variant in
+                            DisclosureGroup("Alternative source \(index + 1) • not applied") {
+                                Text(variant.text ?? "Original text missing").textSelection(.enabled)
+                                Text("Author: \(variant.role ?? "unknown")").font(.caption)
+                                if let timestamp = variant.timestamp {
+                                    Text("Message date: \(Date(timeIntervalSince1970: timestamp).formatted())").font(.caption)
+                                } else { Text("Message date unknown").font(.caption) }
+                                Text("Reply to: \(variant.parentSourceID ?? "unknown")").font(.caption).textSelection(.enabled)
+                            }
+                        }
+                    }
                     Text(entry.source).font(.caption).textSelection(.enabled)
                     if entry.source != "Manual entry" && entry.originalTimestamp == nil { Text("Original date missing. Confirm the date before approval.").foregroundStyle(.orange) }
                 }

@@ -166,6 +166,8 @@ public struct FitnessState: Codable, Equatable {
         refreshPreview(now: now)
     }
     public var entries: [JourneyEntry]?
+    /// Alternative raw sources only; never activity or planning evidence.
+    public var importSourceVariants: [ImportSourceVariant]?
     public var profile: TrainingProfile?
     public var schemaVersion = 1
     public var active: Workout?
@@ -192,6 +194,11 @@ public struct FitnessState: Codable, Equatable {
                     || existing.originalRole != entry.originalRole
                     || existing.originalParentSourceID != entry.originalParentSourceID {
                     summary.changedDuplicates += 1
+                    let variant = ImportSourceVariant(entry)
+                    if !(importSourceVariants ?? []).contains(variant) {
+                        if importSourceVariants == nil { importSourceVariants = [] }
+                        importSourceVariants?.append(variant)
+                    }
                 }
                 continue
             }
@@ -202,6 +209,12 @@ public struct FitnessState: Codable, Equatable {
         }
         if summary.added > 0 { entries = saved }
         return summary
+    }
+    public mutating func deleteJourneyEntry(_ entry: JourneyEntry) {
+        entries?.removeAll { $0.id == entry.id }
+        if !(entries ?? []).contains(where: { $0.sourceID == entry.sourceID }) {
+            importSourceVariants?.removeAll { $0.sourceID == entry.sourceID }
+        }
     }
     /// Persist one draft so UI actions address the same exercise IDs that
     /// were displayed. Never replace an edited draft merely by reopening Today.
@@ -298,6 +311,19 @@ public struct StateRepository {
     }
 }
 
+public struct ImportSourceVariant: Codable, Equatable {
+    public let sourceID: String
+    public let text: String?
+    public let timestamp: Double?
+    public let role: String?
+    public let parentSourceID: String?
+    public init(_ entry: JourneyEntry) {
+        sourceID = entry.sourceID; text = entry.originalText
+        timestamp = entry.originalTimestamp; role = entry.originalRole
+        parentSourceID = entry.originalParentSourceID
+    }
+}
+
 public struct ImportSummary: Equatable {
     public var added = 0
     public var duplicates = 0
@@ -308,7 +334,7 @@ public struct ImportSummary: Equatable {
     public var message: String {
         let result = "Added \(added) notes for review. Skipped \(duplicates) duplicates and \(invalid) records without message identity. Existing records were preserved."
         guard changedDuplicates > 0 else { return result }
-        return result + " Of those duplicates, \(changedDuplicates) had different source text, dates or authorship links. Incoming differences were not saved or applied; your saved evidence, edits and approvals were kept."
+        return result + " Of those duplicates, \(changedDuplicates) had different source text, dates or authorship links. Alternatives are retained under Source in Review record, but not applied. Your original evidence, edits and approvals were kept."
     }
 }
 

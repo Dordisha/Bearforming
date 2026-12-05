@@ -134,3 +134,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Enforce existing JSON per-file size limit during reading, before parsing/state updates; close streams and preserve history on rejection.
 - [x] Synthetic byte-boundary, multi-chunk, import isolation/retry and empty/missing-file regressions.
 - [ ] BF-T17 native picker/size/reopen refinement remains pending owner vetting; source-variant resolution and numeric history remain outstanding.
+
+## December 5 increment
+- [x] Retain and deduplicate alternative raw import sources separately; expose read-only comparison without applying them to activity or planning.
+- [x] Persistence, planning isolation, legacy/review and deletion-cleanup regressions; existing source-difference coverage updated.
+- [ ] Explicit conflict-resolution status/application and numeric history remain outstanding; BF-T17 comparison/reopen/deletion refinement awaits owner vetting.
