@@ -195,7 +195,7 @@ public struct FitnessState: Codable, Equatable {
                     || existing.originalParentSourceID != entry.originalParentSourceID {
                     summary.changedDuplicates += 1
                     let variant = ImportSourceVariant(entry)
-                    if !(importSourceVariants ?? []).contains(variant) {
+                    if !(importSourceVariants ?? []).contains(where: { $0.hasSameSource(as: variant) }) {
                         if importSourceVariants == nil { importSourceVariants = [] }
                         importSourceVariants?.append(variant)
                     }
@@ -209,6 +209,14 @@ public struct FitnessState: Codable, Equatable {
         }
         if summary.added > 0 { entries = saved }
         return summary
+    }
+    /// A comparison decision only; never applies alternative evidence to the record.
+    @discardableResult
+    public mutating func keepSavedRecord(for variant: ImportSourceVariant, keep: Bool) -> Bool {
+        guard (entries ?? []).contains(where: { $0.sourceID == variant.sourceID }),
+              let index = importSourceVariants?.firstIndex(where: { $0.hasSameSource(as: variant) }) else { return false }
+        importSourceVariants?[index].keptSavedRecord = keep ? true : nil
+        return true
     }
     public mutating func deleteJourneyEntry(_ entry: JourneyEntry) {
         entries?.removeAll { $0.id == entry.id }
@@ -311,12 +319,17 @@ public struct StateRepository {
     }
 }
 
-public struct ImportSourceVariant: Codable, Equatable {
+public struct ImportSourceVariant: Codable, Hashable {
+    public internal(set) var keptSavedRecord: Bool?
     public let sourceID: String
     public let text: String?
     public let timestamp: Double?
     public let role: String?
     public let parentSourceID: String?
+    public func hasSameSource(as other: ImportSourceVariant) -> Bool {
+        sourceID == other.sourceID && text == other.text && timestamp == other.timestamp
+            && role == other.role && parentSourceID == other.parentSourceID
+    }
     public init(_ entry: JourneyEntry) {
         sourceID = entry.sourceID; text = entry.originalText
         timestamp = entry.originalTimestamp; role = entry.originalRole

@@ -139,3 +139,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Retain and deduplicate alternative raw import sources separately; expose read-only comparison without applying them to activity or planning.
 - [x] Persistence, planning isolation, legacy/review and deletion-cleanup regressions; existing source-difference coverage updated.
 - [ ] Explicit conflict-resolution status/application and numeric history remain outstanding; BF-T17 comparison/reopen/deletion refinement awaits owner vetting.
+
+## December 6 increment
+- [x] Explicit keep-saved-record comparison decisions, saved/cancelled with review; reopen supported, repeated evidence preserves decisions and new evidence remains undecided.
+- [x] Synthetic persistence/reimport/isolation, missing/deleted guards and legacy variant regressions.
+- [ ] Alternative application/revocation and numeric history remain outstanding; BF-T17 decision/save/cancel/reopen refinement awaits vetting.

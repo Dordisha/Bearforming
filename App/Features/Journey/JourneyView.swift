@@ -69,8 +69,11 @@ struct JourneyView: View {
             }
             .alert("Import", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) { Button("OK") { importMessage = nil } } message: { Text(importMessage ?? "") }
             .sheet(item: $draft) { entry in
-                EntryEditor(entry: entry) { updated in
-                    store.update { $0.saveJourneyEntry(updated) }
+                EntryEditor(entry: entry) { updated, decisions in
+                    store.update { state in
+                        state.saveJourneyEntry(updated)
+                        for (variant, keep) in decisions { state.keepSavedRecord(for: variant, keep: keep) }
+                    }
                     if store.error == nil { draft = nil }
                 } remove: {
                     store.update { $0.deleteJourneyEntry(entry) }
@@ -87,7 +90,8 @@ struct EntryEditor: View {
     @State private var durationText: String
     @State private var effort: String
     @State private var liftingOccurrences: [LiftingOccurrence]
-    init(entry: JourneyEntry, save: @escaping (JourneyEntry) -> Void, remove: @escaping () -> Void) {
+    @State private var variantDecisions: [ImportSourceVariant: Bool] = [:]
+    init(entry: JourneyEntry, save: @escaping (JourneyEntry, [ImportSourceVariant: Bool]) -> Void, remove: @escaping () -> Void) {
         _entry = State(initialValue: entry)
         _durationText = State(initialValue: entry.durationMinutes.map(String.init) ?? "")
         _effort = State(initialValue: entry.cardioEffort ?? "Unknown")
@@ -101,7 +105,7 @@ struct EntryEditor: View {
               copy.setLiftingOccurrences(liftingOccurrences) else { return nil }
         return copy
     }
-    let save: (JourneyEntry) -> Void
+    let save: (JourneyEntry, [ImportSourceVariant: Bool]) -> Void
     let remove: () -> Void
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -137,9 +141,14 @@ struct EntryEditor: View {
                     if let original = entry.originalText { DisclosureGroup("Original message") { Text(original).textSelection(.enabled) } }
                     let variants = (store.state.importSourceVariants ?? []).filter { $0.sourceID == entry.sourceID }
                     if !variants.isEmpty {
-                        Text("Alternative exports are retained for comparison only. They do not replace this record or influence workouts. Resolve any differences explicitly in your review; automatic replacement is not available.").font(.caption)
+                        Text("Alternative exports are retained for comparison only. They do not replace this record or influence workouts. Choose Keep saved record after comparing an alternative, or leave it needing review. Decisions take effect with Save; Cancel discards changes. Automatic replacement is not available.").font(.caption)
                         ForEach(Array(variants.enumerated()), id: \.offset) { index, variant in
                             DisclosureGroup("Alternative source \(index + 1) • not applied") {
+                                Toggle("Keep saved record for this alternative", isOn: Binding(
+                                    get: { variantDecisions[variant] ?? (variant.keptSavedRecord == true) },
+                                    set: { variantDecisions[variant] = $0 }
+                                ))
+                                Text((variantDecisions[variant] ?? (variant.keptSavedRecord == true)) ? "Decision: keep saved record" : "Needs comparison review").font(.caption)
                                 Text(variant.text ?? "Original text missing").textSelection(.enabled)
                                 Text("Author: \(variant.role ?? "unknown")").font(.caption)
                                 if let timestamp = variant.timestamp {
@@ -159,7 +168,7 @@ struct EntryEditor: View {
             }.navigationTitle("Review record")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { if let updated = validatedEntry { save(updated) } }.disabled(validatedEntry == nil || entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { if let updated = validatedEntry { save(updated, variantDecisions) } }.disabled(validatedEntry == nil || entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
             }
         }
     }
