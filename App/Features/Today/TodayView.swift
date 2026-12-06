@@ -196,14 +196,17 @@ struct TodayView: View {
                 Text("This replaces your preview edits using \(pendingFocus == "Use usual focus" ? (store.state.nextSplitFocus ?? store.state.profile?.focus ?? "Full body") : pendingFocus). Your usual focus and logged workouts stay unchanged.")
             }
             .sheet(item: $cardioDraft) { entry in
-                EntryEditor(entry: entry) { updated in
-                    store.update { $0.saveJourneyEntry(updated) }
+                EntryEditor(entry: entry) { updated, decisions in
+                    store.update { state in
+                        state.saveJourneyEntry(updated)
+                        for (variant, keep) in decisions { state.keepSavedRecord(for: variant, keep: keep) }
+                    }
                     if store.loaded && store.error == nil {
                         cardioDraft = nil
                         cardioSaved = true
                     }
                 } remove: {
-                    store.update { $0.entries?.removeAll { $0.id == entry.id } }
+                    store.update { $0.deleteJourneyEntry(entry) }
                     if store.error == nil { cardioDraft = nil }
                 }
             }
