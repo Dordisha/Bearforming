@@ -181,6 +181,8 @@ public struct FitnessState: Codable, Equatable {
         // Keep the first saved record even if a legacy state contains repeated IDs.
         var known = [String: JourneyEntry]()
         for entry in saved where known[entry.sourceID] == nil { known[entry.sourceID] = entry }
+        // Index raw evidence once per batch; review decisions are not source identity.
+        var knownVariants = Set((importSourceVariants ?? []).map(\.sourceIdentity))
         var summary = ImportSummary()
         for var entry in incoming {
             guard !entry.sourceID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -195,7 +197,7 @@ public struct FitnessState: Codable, Equatable {
                     || existing.originalParentSourceID != entry.originalParentSourceID {
                     summary.changedDuplicates += 1
                     let variant = ImportSourceVariant(entry)
-                    if !(importSourceVariants ?? []).contains(where: { $0.hasSameSource(as: variant) }) {
+                    if knownVariants.insert(variant.sourceIdentity).inserted {
                         if importSourceVariants == nil { importSourceVariants = [] }
                         importSourceVariants?.append(variant)
                     }
@@ -326,6 +328,11 @@ public struct ImportSourceVariant: Codable, Hashable {
     public let timestamp: Double?
     public let role: String?
     public let parentSourceID: String?
+    var sourceIdentity: ImportSourceVariant {
+        var identity = self
+        identity.keptSavedRecord = nil
+        return identity
+    }
     public func hasSameSource(as other: ImportSourceVariant) -> Bool {
         sourceID == other.sourceID && text == other.text && timestamp == other.timestamp
             && role == other.role && parentSourceID == other.parentSourceID

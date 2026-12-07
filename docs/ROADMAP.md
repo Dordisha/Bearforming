@@ -144,3 +144,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Explicit keep-saved-record comparison decisions, saved/cancelled with review; reopen supported, repeated evidence preserves decisions and new evidence remains undecided.
 - [x] Synthetic persistence/reimport/isolation, missing/deleted guards and legacy variant regressions.
 - [ ] Alternative application/revocation and numeric history remain outstanding; BF-T17 decision/save/cancel/reopen refinement awaits vetting.
+
+## December 7 increment
+- [x] Index alternative raw identities once per import batch; avoid repeated full scans while preserving decisions, unknown provenance and saved order.
+- [x] Synthetic 1,000-record/3,000-record mixed reimport and provenance identity regressions.
+- [ ] Alternative application/revocation, numeric history and approved native acceptance remain outstanding.
