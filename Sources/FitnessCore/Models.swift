@@ -337,6 +337,16 @@ public struct ImportSourceVariant: Codable, Hashable {
         sourceID == other.sourceID && text == other.text && timestamp == other.timestamp
             && role == other.role && parentSourceID == other.parentSourceID
     }
+    /// Compare only immutable source evidence, never edited review or workout dates.
+    public func differences(from entry: JourneyEntry) -> [String]? {
+        guard sourceID == entry.sourceID else { return nil }
+        var fields = [String]()
+        if text != entry.originalText { fields.append("message text") }
+        if timestamp != entry.originalTimestamp { fields.append("message date") }
+        if role != entry.originalRole { fields.append("author") }
+        if parentSourceID != entry.originalParentSourceID { fields.append("reply link") }
+        return fields
+    }
     public init(_ entry: JourneyEntry) {
         sourceID = entry.sourceID; text = entry.originalText
         timestamp = entry.originalTimestamp; role = entry.originalRole

@@ -135,6 +135,12 @@ struct EntryEditor: View {
                         Text("Original author: \(role)").font(.caption)
                         Text("The imported date is the message date, not a confirmed workout date. Review each workout day separately; prefer direct owner corrections over assistant recaps. Unknown sets, reps, load and duration remain unresolved; notes do not create completed lifting sets.").font(.caption)
                     }
+                    if entry.source != "Manual entry" || entry.originalText != nil || entry.originalRole != nil {
+                        if let timestamp = entry.originalTimestamp {
+                            Text("Original message date: \(Date(timeIntervalSince1970: timestamp).formatted())").font(.caption)
+                        } else { Text("Original message date unknown").font(.caption) }
+                        Text("This source date is separate from the editable record date and is not a confirmed workout day.").font(.caption)
+                    }
                     if let parent = entry.originalParentSourceID {
                         Text("Reply to: \(parent)").font(.caption).textSelection(.enabled)
                     }
@@ -149,6 +155,9 @@ struct EntryEditor: View {
                                     set: { variantDecisions[variant] = $0 }
                                 ))
                                 Text((variantDecisions[variant] ?? (variant.keptSavedRecord == true)) ? "Decision: keep saved record" : "Needs comparison review").font(.caption)
+                                if let differences = variant.differences(from: entry) {
+                                    Text(differences.isEmpty ? "Source evidence matches the original" : "Differs from original: " + differences.joined(separator: ", ")).font(.caption)
+                                }
                                 Text(variant.text ?? "Original text missing").textSelection(.enabled)
                                 Text("Author: \(variant.role ?? "unknown")").font(.caption)
                                 if let timestamp = variant.timestamp {

@@ -149,3 +149,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Index alternative raw identities once per import batch; avoid repeated full scans while preserving decisions, unknown provenance and saved order.
 - [x] Synthetic 1,000-record/3,000-record mixed reimport and provenance identity regressions.
 - [ ] Alternative application/revocation, numeric history and approved native acceptance remain outstanding.
+
+## December 8 increment
+- [x] Show original message date separately from editable record/workout dates; identify exact source-field differences for each alternative.
+- [x] Synthetic original-vs-review, missing provenance, identity and persistence regressions.
+- [ ] Alternative application/revocation, numeric history and native BF-T17 comparison acceptance remain outstanding.
