@@ -172,6 +172,9 @@ struct EntryEditor: View {
                 }
                 Picker("Activity status", selection: $entry.status) { ForEach(["unclear", "completed", "planned", "advice"], id: \.self) { Text($0) } }
                 Toggle("I reviewed this record", isOn: $entry.approved)
+                if !liftingOccurrences.isEmpty && !entry.isEligibleLiftingReview {
+                    Text("Saving this record outside reviewed, completed lifting history clears quantity confirmation and familiarity use. Your entered sets and original evidence are kept; confirm and opt in again after reviewing.").font(.caption)
+                }
                 Text("Reviewed notes can be shown by Coach. Imported free text is not converted to lifting volume or used to choose loads.").font(.caption)
                 Button("Delete record", role: .destructive, action: remove)
             }.navigationTitle("Review record")

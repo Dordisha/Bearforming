@@ -154,3 +154,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Show original message date separately from editable record/workout dates; identify exact source-field differences for each alternative.
 - [x] Synthetic original-vs-review, missing provenance, identity and persistence regressions.
 - [ ] Alternative application/revocation, numeric history and native BF-T17 comparison acceptance remain outstanding.
+
+## December 9 increment
+- [x] Ineligible parent review saves revoke dormant quantity confirmations and familiarity opt-ins; reapproval requires explicit reconfirmation/opt-in.
+- [x] Shared eligibility gate, UI explanation and synthetic revocation/persistence/isolation regressions.
+- [ ] Alternative application/revocation, numeric history and approved BF-T17 native acceptance remain outstanding.

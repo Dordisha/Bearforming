@@ -117,6 +117,15 @@ public struct FitnessState: Codable, Equatable {
 
     /// Upsert one explicit record without touching strength/session state.
     public mutating func saveJourneyEntry(_ entry: JourneyEntry) {
+        var entry = entry
+        // Revoking parent review must not leave dormant approvals that revive later.
+        if !entry.isEligibleLiftingReview {
+            if let rows = entry.liftingOccurrences {
+                entry.liftingOccurrences = rows.map { row in
+                    var row = row; row.clearQuantityConfirmation(); return row
+                }
+            }
+        }
         var saved = entries ?? []
         if let index = saved.firstIndex(where: { $0.id == entry.id }) {
             saved[index] = entry
@@ -129,9 +138,7 @@ public struct FitnessState: Codable, Equatable {
     /// Set membership prevents repeated sources/rows from multiplying influence.
     public func reviewedFamiliarExerciseNames(now: Date = Date()) -> Set<String> {
         var names = Set<String>()
-        for entry in entries ?? [] where entry.approved && entry.status == "completed"
-            && ["Lifting", "Imported conversation"].contains(entry.category)
-            && (entry.originalRole == nil || entry.originalRole == "user") {
+        for entry in entries ?? [] where entry.isEligibleLiftingReview {
             for occurrence in entry.liftingOccurrences ?? [] {
                 guard occurrence.useForFamiliarity == true, occurrence.quantitiesAreConfirmed,
                       occurrence.canConfirmQuantities(now: now), let name = occurrence.catalogExerciseName else { continue }
@@ -517,6 +524,10 @@ public struct JourneyEntry: Codable, Identifiable, Equatable {
     public var text = ""
     public var source = "Manual entry"
     public var sourceID = UUID().uuidString
+    public var isEligibleLiftingReview: Bool {
+        approved && status == "completed" && ["Lifting", "Imported conversation"].contains(category)
+            && (originalRole == nil || originalRole == "user")
+    }
     public var originalText: String?
     public var originalTimestamp: Double?
     public var originalRole: String?
