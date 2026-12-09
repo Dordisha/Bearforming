@@ -109,6 +109,7 @@ final class LiftingQuantityTests: XCTestCase {
         XCTAssertEqual(value.movement, source)
         XCTAssertTrue(value.confirmQuantities(now: now))
         var entry = JourneyEntry(); entry.originalText = "Synthetic original"; entry.category = "Lifting"
+        entry.approved = true; entry.status = "completed"
         XCTAssertTrue(entry.setLiftingOccurrences([value]))
         var state = FitnessState(); state.preparePreviewIfNeeded(now: now); let before = state
         state.saveJourneyEntry(entry)
