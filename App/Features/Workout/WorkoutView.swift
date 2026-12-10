@@ -25,6 +25,24 @@ struct WorkoutView: View {
                                     Text("Last: " + previous.sets.filter { $0.completedAt != nil }.map { "\($0.reps) × \($0.weight.formatted()) lb" }.joined(separator: ", "))
                                         .font(.footnote).foregroundStyle(.secondary)
                                 } else { Text("No previous logged performance").font(.footnote).foregroundStyle(.secondary) }
+                                let reviewed = store.state.reviewedLiftingEvidence(for: exercise.name)
+                                if !reviewed.isEmpty {
+                                    DisclosureGroup("Confirmed history notes • separate from workout logs") {
+                                        ForEach(reviewed) { entry in
+                                            ForEach(entry.liftingOccurrences ?? []) { row in
+                                                VStack(alignment: .leading) {
+                                                    Text("Workout day: \(row.day)")
+                                                    ForEach(row.reviewedSets ?? []) { set in
+                                                        Text("\(set.repsText ?? "") × \(set.loadText ?? "") \(set.unit ?? "")")
+                                                    }
+                                                    Text("Source: \(entry.source)").font(.caption)
+                                                    Text("Record: \(entry.text)").font(.caption)
+                                                }
+                                            }
+                                        }
+                                        Text("Latest confirmed workout day only. Records are shown separately and may overlap. Original units are retained; these are reference notes, not suggested loads. Review or revoke them in Journey.").font(.caption)
+                                    }.font(.footnote)
+                                }
                                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { si, set in
                                     HStack {
                                         Text("\(si + 1)").foregroundStyle(.secondary)

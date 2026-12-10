@@ -147,6 +147,24 @@ public struct FitnessState: Codable, Equatable {
         }
         return names
     }
+    /// Read-only confirmed review evidence; never merged into live logs or load targets.
+    /// Show all records on the latest explicit workout day rather than guessing
+    /// an ordering between messages or combining potentially overlapping sets.
+    public func reviewedLiftingEvidence(for name: String, now: Date = Date()) -> [JourneyEntry] {
+        var candidates: [JourneyEntry] = []
+        for var entry in entries ?? [] where entry.isEligibleLiftingReview {
+            let rows = (entry.liftingOccurrences ?? []).filter {
+                $0.catalogExerciseName == name && $0.quantitiesAreConfirmed && $0.canConfirmQuantities(now: now)
+            }
+            if !rows.isEmpty { entry.liftingOccurrences = rows; candidates.append(entry) }
+        }
+        guard let latest = candidates.flatMap({ $0.liftingOccurrences ?? [] }).map(\.day).max() else { return [] }
+        return candidates.compactMap { entry in
+            var copy = entry
+            copy.liftingOccurrences = entry.liftingOccurrences?.filter { $0.day == latest }
+            return copy.liftingOccurrences?.isEmpty == false ? copy : nil
+        }.sorted { $0.id.uuidString < $1.id.uuidString }
+    }
     public var plannedExercises: [Exercise]?
     /// Applies to the next draft only; nil preserves the usual profile focus.
     public var sessionFocus: String?

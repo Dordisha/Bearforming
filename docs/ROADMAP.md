@@ -159,3 +159,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Ineligible parent review saves revoke dormant quantity confirmations and familiarity opt-ins; reapproval requires explicit reconfirmation/opt-in.
 - [x] Shared eligibility gate, UI explanation and synthetic revocation/persistence/isolation regressions.
 - [ ] Alternative application/revocation, numeric history and approved BF-T17 native acceptance remain outstanding.
+
+## December 10 increment
+- [x] Read-only confirmed lifting evidence in workout logger, latest explicit day, separate records/source and original units; no load prescription or log mutation.
+- [x] Synthetic date/unit/gate/persistence/revocation/isolation coverage; existing numbered-part coverage retained.
+- [ ] Alternative application, numeric progression and BF-T17 native acceptance remain outstanding.
