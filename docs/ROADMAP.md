@@ -164,3 +164,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Read-only confirmed lifting evidence in workout logger, latest explicit day, separate records/source and original units; no load prescription or log mutation.
 - [x] Synthetic date/unit/gate/persistence/revocation/isolation coverage; existing numbered-part coverage retained.
 - [ ] Alternative application, numeric progression and BF-T17 native acceptance remain outstanding.
+
+## December 11 increment
+- [x] Direct full-record review from logger evidence, resolving original identity and retaining undisplayed occurrences; existing Save/Cancel/error path reused.
+- [x] Synthetic full-record persistence/session-isolation and stale/deleted/identity guard coverage.
+- [ ] Alternative application, numeric progression and approved native acceptance remain outstanding.

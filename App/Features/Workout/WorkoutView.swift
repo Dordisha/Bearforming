@@ -4,6 +4,7 @@ struct WorkoutView: View {
     @EnvironmentObject var store: WorkoutStore
     @State private var exerciseName = ""
     @State private var finishConfirmation = false
+    @State private var reviewDraft: JourneyEntry?
     @FocusState private var keyboardFocused: Bool
     var body: some View {
         NavigationStack {
@@ -29,6 +30,10 @@ struct WorkoutView: View {
                                 if !reviewed.isEmpty {
                                     DisclosureGroup("Confirmed history notes • separate from workout logs") {
                                         ForEach(reviewed) { entry in
+                                            Button("Review full record") {
+                                                keyboardFocused = false
+                                                reviewDraft = store.state.fullReviewRecord(for: entry)
+                                            }.buttonStyle(.borderless)
                                             ForEach(entry.liftingOccurrences ?? []) { row in
                                                 VStack(alignment: .leading) {
                                                     Text("Workout day: \(row.day)")
@@ -40,7 +45,7 @@ struct WorkoutView: View {
                                                 }
                                             }
                                         }
-                                        Text("Latest confirmed workout day only. Records are shown separately and may overlap. Original units are retained; these are reference notes, not suggested loads. Review or revoke them in Journey.").font(.caption)
+                                        Text("Latest confirmed workout day only. Records are shown separately and may overlap. Original units are retained; these are reference notes, not suggested loads. Use Review full record to correct or revoke them.").font(.caption)
                                     }.font(.footnote)
                                 }
                                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { si, set in
@@ -101,6 +106,18 @@ struct WorkoutView: View {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { keyboardFocused = false }
+                }
+            }
+            .sheet(item: $reviewDraft) { entry in
+                EntryEditor(entry: entry) { updated, decisions in
+                    store.update { state in
+                        state.saveJourneyEntry(updated)
+                        for (variant, keep) in decisions { state.keepSavedRecord(for: variant, keep: keep) }
+                    }
+                    if store.loaded && store.error == nil { reviewDraft = nil }
+                } remove: {
+                    store.update { $0.deleteJourneyEntry(entry) }
+                    if store.loaded && store.error == nil { reviewDraft = nil }
                 }
             }
             .confirmationDialog("Save this workout to Journey?", isPresented: $finishConfirmation, titleVisibility: .visible) {

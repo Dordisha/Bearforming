@@ -56,4 +56,34 @@ final class ReviewedEvidenceTests: XCTestCase {
         XCTAssertTrue(state.reviewedLiftingEvidence(for: "Seated row", now: now).isEmpty)
         XCTAssertTrue(state.history.isEmpty)
     }
+    func testReviewResolvesFullRecordWithoutDroppingHiddenDaysOrMovements() throws {
+        var entry = record("2030-01-02")
+        var other = record("2030-01-01").liftingOccurrences![0]
+        other.matchCatalogExercise("Leg press")
+        entry.liftingOccurrences!.append(other)
+        var state = FitnessState(); state.saveJourneyEntry(entry)
+        state.preparePreviewIfNeeded(now: now); state.active = Workout(exercises: state.plannedExercises ?? [])
+        let before = state
+        let display = try XCTUnwrap(state.reviewedLiftingEvidence(for: "Seated row", now: now).first)
+        XCTAssertEqual(display.liftingOccurrences?.count, 1)
+        var full = try XCTUnwrap(state.fullReviewRecord(for: display))
+        XCTAssertEqual(full, entry); XCTAssertEqual(state, before)
+        full.text = "Synthetic correction"; state.saveJourneyEntry(full)
+        XCTAssertEqual(state.entries?.first?.liftingOccurrences?.count, 2)
+        XCTAssertEqual(state.active, before.active); XCTAssertEqual(state.plannedExercises, before.plannedExercises)
+        XCTAssertEqual(state.history, before.history)
+        state = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
+        XCTAssertEqual(state.fullReviewRecord(for: display)?.text, "Synthetic correction")
+    }
+    func testReviewResolutionRejectsDeletedAndMismatchedSourceIdentity() {
+        let entry = record("2030-01-02")
+        var state = FitnessState(); state.saveJourneyEntry(entry)
+        var mismatch = entry; mismatch.sourceID = "different-source"
+        XCTAssertNil(state.fullReviewRecord(for: mismatch))
+        state.deleteJourneyEntry(entry)
+        XCTAssertNil(state.fullReviewRecord(for: entry))
+        var replacement = entry; replacement.id = UUID(); state.saveJourneyEntry(replacement)
+        XCTAssertNil(state.fullReviewRecord(for: entry))
+    }
+
 }

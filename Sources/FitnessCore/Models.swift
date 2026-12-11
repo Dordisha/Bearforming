@@ -165,6 +165,11 @@ public struct FitnessState: Codable, Equatable {
             return copy.liftingOccurrences?.isEmpty == false ? copy : nil
         }.sorted { $0.id.uuidString < $1.id.uuidString }
     }
+    /// Resolve a filtered evidence display back to its full saved review record.
+    /// Never save the display projection: it can omit other days and movements.
+    public func fullReviewRecord(for evidence: JourneyEntry) -> JourneyEntry? {
+        (entries ?? []).first { $0.id == evidence.id && $0.sourceID == evidence.sourceID }
+    }
     public var plannedExercises: [Exercise]?
     /// Applies to the next draft only; nil preserves the usual profile focus.
     public var sessionFocus: String?
