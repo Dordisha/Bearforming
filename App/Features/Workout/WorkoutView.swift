@@ -4,6 +4,7 @@ struct WorkoutView: View {
     @EnvironmentObject var store: WorkoutStore
     @State private var exerciseName = ""
     @State private var finishConfirmation = false
+    @State private var reviewDraft: JourneyEntry?
     @FocusState private var keyboardFocused: Bool
     var body: some View {
         NavigationStack {
@@ -25,16 +26,38 @@ struct WorkoutView: View {
                                     Text("Last: " + previous.sets.filter { $0.completedAt != nil }.map { "\($0.reps) × \($0.weight.formatted()) lb" }.joined(separator: ", "))
                                         .font(.footnote).foregroundStyle(.secondary)
                                 } else { Text("No previous logged performance").font(.footnote).foregroundStyle(.secondary) }
+                                let reviewed = store.state.reviewedLiftingEvidence(for: exercise.name)
+                                if !reviewed.isEmpty {
+                                    DisclosureGroup("Confirmed history notes • separate from workout logs") {
+                                        ForEach(reviewed) { entry in
+                                            Button("Review full record") {
+                                                keyboardFocused = false
+                                                reviewDraft = store.state.fullReviewRecord(for: entry)
+                                            }.buttonStyle(.borderless)
+                                            ForEach(entry.liftingOccurrences ?? []) { row in
+                                                VStack(alignment: .leading) {
+                                                    Text("Workout day: \(row.day)")
+                                                    ForEach(row.reviewedSets ?? []) { set in
+                                                        Text("\(set.repsText ?? "") × \(set.loadText ?? "") \(set.unit ?? "")")
+                                                    }
+                                                    Text("Source: \(entry.source)").font(.caption)
+                                                    Text("Record: \(entry.text)").font(.caption)
+                                                }
+                                            }
+                                        }
+                                        Text("Latest confirmed workout day only. Records are shown separately and may overlap. Original units are retained; these are reference notes, not suggested loads. Use Review full record to correct or revoke them.").font(.caption)
+                                    }.font(.footnote)
+                                }
                                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { si, set in
                                     HStack {
                                         Text("\(si + 1)").foregroundStyle(.secondary)
                                         LiveSetField(title: "Reps", value: Double(set.reps), maximum: 999, integerOnly: true) { value in
                                             store.update { $0.active?.exercises[ei].sets[si].reps = Int(value) }
-                                        }.focused($keyboardFocused)
+                                        }.focused($keyboardFocused).disabled(exercise.remainingSetsSkipped == true && set.completedAt == nil)
                                         Text("×")
                                         LiveSetField(title: "Weight in pounds", value: set.weight, maximum: 9999, integerOnly: false) { value in
                                             store.update { $0.active?.exercises[ei].sets[si].weight = value }
-                                        }.focused($keyboardFocused)
+                                        }.focused($keyboardFocused).disabled(exercise.remainingSetsSkipped == true && set.completedAt == nil)
                                         Text("lb").font(.caption)
                                         Button {
                                             store.update { state in
@@ -47,16 +70,23 @@ struct WorkoutView: View {
                                                 }
                                             }
                                         } label: { Image(systemName: set.completedAt == nil ? "circle" : "checkmark.circle.fill").font(.title2) }
-                                        .disabled(set.completedAt == nil && set.reps < 1)
+                                        .disabled(set.completedAt == nil && (set.reps < 1 || exercise.remainingSetsSkipped == true))
                                         .accessibilityLabel(set.completedAt == nil ? "Complete set" : "Undo set")
                                     }.buttonStyle(.borderless)
                                 }
+                                Button(exercise.remainingSetsSkipped == true ? "Restore remaining sets" : "Skip remaining sets") {
+                                    store.update { $0.setRemainingSetsSkipped(exerciseID: exercise.id, skipped: exercise.remainingSetsSkipped != true) }
+                                }
+                                if exercise.remainingSetsSkipped == true {
+                                    Text("Remaining sets skipped. Completed sets and the authored plan are retained.").font(.caption)
+                                }
                                 Button("Add set") { store.update { $0.active?.exercises[ei].sets.append(LoggedSet()) } }
+                                    .disabled(exercise.remainingSetsSkipped == true)
                                 Menu("Substitute exercise") {
                                     ForEach(["Leg press", "Goblet squat", "Dumbbell bench press", "Seated row", "Lat pulldown", "Leg curl", "Leg extension"].filter { $0 != exercise.name }, id: \.self) { name in
-                                        Button(name) { store.update { $0.active?.exercises[ei] = Exercise(name: name) } }
+                                        Button(name) { store.update { $0.substituteActiveExercise(exerciseID: exercise.id, with: name) } }
                                     }
-                                }.disabled(exercise.sets.contains { $0.completedAt != nil })
+                                }.disabled(exercise.remainingSetsSkipped == true || exercise.sets.contains { $0.completedAt != nil })
                                 Text("Substitution is available before completing sets for this exercise.").font(.caption).foregroundStyle(.secondary)
                             } header: { Text(exercise.name) }
                         }
@@ -78,11 +108,20 @@ struct WorkoutView: View {
                     Button("Done") { keyboardFocused = false }
                 }
             }
+            .sheet(item: $reviewDraft) { entry in
+                EntryEditor(entry: entry) { updated, decisions in
+                    store.update { state in
+                        state.saveJourneyEntry(updated)
+                        for (variant, keep) in decisions { state.keepSavedRecord(for: variant, keep: keep) }
+                    }
+                    if store.loaded && store.error == nil { reviewDraft = nil }
+                } remove: {
+                    store.update { $0.deleteJourneyEntry(entry) }
+                    if store.loaded && store.error == nil { reviewDraft = nil }
+                }
+            }
             .confirmationDialog("Save this workout to Journey?", isPresented: $finishConfirmation, titleVisibility: .visible) {
-                Button("Finish and save") { store.update { state in
-                    guard var finished = state.active else { return }
-                    finished.finishedAt = Date(); state.history.append(finished); state.active = nil; state.restUntil = nil
-                } }
+                Button("Finish and save") { store.update { $0.finishWorkout() } }
                 Button("Keep training", role: .cancel) {}
             }
         }
@@ -106,11 +145,8 @@ private struct LiveSetField: View {
                 .accessibilityLabel(title)
                 .onAppear { draft = display(value) }
                 .onChange(of: draft) { _, text in
-                    let separator = Locale.current.decimalSeparator ?? "."
-                    let normalized = text.replacingOccurrences(of: separator, with: ".")
-                    let parsed = text.isEmpty ? 0 : Double(normalized)
-                    guard let number = parsed, number.isFinite, number >= 0,
-                          number <= maximum, !integerOnly || number.rounded() == number else {
+                    guard let number = SetInput.parse(text, maximum: maximum, integerOnly: integerOnly,
+                                                     decimalSeparator: Locale.current.decimalSeparator ?? ".") else {
                         invalid = true
                         return
                     }
@@ -120,7 +156,7 @@ private struct LiveSetField: View {
                 .onChange(of: value) { _, newValue in
                     // Preserve partial decimal input such as "60." during typing.
                     let normalized = draft.replacingOccurrences(of: Locale.current.decimalSeparator ?? ".", with: ".")
-                    if (draft.isEmpty ? Optional(0.0) : Double(normalized)) != Optional(newValue) {
+                    if Double(normalized) != Optional(newValue) {
                         draft = display(newValue)
                     }
                 }
@@ -132,7 +168,7 @@ private struct LiveSetField: View {
     }
 
     private func display(_ number: Double) -> String {
-        number == 0 ? "" : (number.rounded() == number ? String(Int(number)) : String(number))
+        (number.rounded() == number ? String(Int(number)) : String(number))
             .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
     }
 }
