@@ -169,3 +169,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Direct full-record review from logger evidence, resolving original identity and retaining undisplayed occurrences; existing Save/Cancel/error path reused.
 - [x] Synthetic full-record persistence/session-isolation and stale/deleted/identity guard coverage.
 - [ ] Alternative application, numeric progression and approved native acceptance remain outstanding.
+
+## December 12 increment
+- [x] Guard active substitution at mutation time by exercise identity and completion/skip state; avoid stale index replacement.
+- [x] Synthetic reordered/stale/persistence/state-isolation regressions; existing BF-T10 native refinement awaits approval.
+- [ ] Alternative import application, numeric progression and approved native acceptance remain outstanding.

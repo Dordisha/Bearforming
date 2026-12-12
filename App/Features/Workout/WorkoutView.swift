@@ -84,7 +84,7 @@ struct WorkoutView: View {
                                     .disabled(exercise.remainingSetsSkipped == true)
                                 Menu("Substitute exercise") {
                                     ForEach(["Leg press", "Goblet squat", "Dumbbell bench press", "Seated row", "Lat pulldown", "Leg curl", "Leg extension"].filter { $0 != exercise.name }, id: \.self) { name in
-                                        Button(name) { store.update { $0.active?.exercises[ei] = Exercise(name: name) } }
+                                        Button(name) { store.update { $0.substituteActiveExercise(exerciseID: exercise.id, with: name) } }
                                     }
                                 }.disabled(exercise.remainingSetsSkipped == true || exercise.sets.contains { $0.completedAt != nil })
                                 Text("Substitution is available before completing sets for this exercise.").font(.caption).foregroundStyle(.secondary)

@@ -73,6 +73,17 @@ public struct CardioTimer: Codable, Equatable, Identifiable {
     }
 }
 public struct FitnessState: Codable, Equatable {
+    /// Recheck the current exercise at mutation time, not only when a menu renders.
+    @discardableResult
+    public mutating func substituteActiveExercise(exerciseID: UUID, with name: String) -> Bool {
+        guard let index = active?.exercises.firstIndex(where: { $0.id == exerciseID }),
+              let current = active?.exercises[index], current.name != name,
+              current.remainingSetsSkipped != true,
+              current.sets.allSatisfy({ $0.completedAt == nil }),
+              ExerciseCatalog.all.contains(where: { $0.name == name }) else { return false }
+        active?.exercises[index] = Exercise(name: name)
+        return true
+    }
     public mutating func setRemainingSetsSkipped(exerciseID: UUID, skipped: Bool) {
         guard let index = active?.exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
         active?.exercises[index].remainingSetsSkipped = skipped ? true : nil
