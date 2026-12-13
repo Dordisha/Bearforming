@@ -174,3 +174,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Guard active substitution at mutation time by exercise identity and completion/skip state; avoid stale index replacement.
 - [x] Synthetic reordered/stale/persistence/state-isolation regressions; existing BF-T10 native refinement awaits approval.
 - [ ] Alternative import application, numeric progression and approved native acceptance remain outstanding.
+
+## December 13 increment
+- [x] Identity-based idempotent set completion/undo with current skip/input validation and stable repeated-completion rest deadline.
+- [x] Synthetic persistence/reorder/stale-action/invalid-input/isolation regressions; BF-T08/BF-T09 native refinements await approval.
+- [ ] Identity-safe numeric edits, alternative import application, progression and approved native acceptance remain outstanding.

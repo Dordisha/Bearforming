@@ -73,6 +73,26 @@ public struct CardioTimer: Codable, Equatable, Identifiable {
     }
 }
 public struct FitnessState: Codable, Equatable {
+    /// Explicit, idempotent completion intent keyed to the current exercise/set.
+    @discardableResult
+    public mutating func setActiveSetCompletion(exerciseID: UUID, setID: UUID, completed: Bool, now: Date = Date()) -> Bool {
+        guard now.timeIntervalSince1970.isFinite,
+              let ei = active?.exercises.firstIndex(where: { $0.id == exerciseID }),
+              let exercise = active?.exercises[ei],
+              let si = exercise.sets.firstIndex(where: { $0.id == setID }) else { return false }
+        let set = exercise.sets[si]
+        guard (set.completedAt != nil) != completed else { return false }
+        if completed {
+            guard exercise.remainingSetsSkipped != true, (1...999).contains(set.reps),
+                  set.weight.isFinite, (0...9999).contains(set.weight) else { return false }
+            active?.exercises[ei].sets[si].completedAt = now
+            restUntil = now.addingTimeInterval(90)
+        } else {
+            active?.exercises[ei].sets[si].completedAt = nil
+            restUntil = nil
+        }
+        return true
+    }
     /// Recheck the current exercise at mutation time, not only when a menu renders.
     @discardableResult
     public mutating func substituteActiveExercise(exerciseID: UUID, with name: String) -> Bool {

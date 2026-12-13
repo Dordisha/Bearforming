@@ -61,13 +61,8 @@ struct WorkoutView: View {
                                         Text("lb").font(.caption)
                                         Button {
                                             store.update { state in
-                                                if set.completedAt == nil {
-                                                    state.active?.exercises[ei].sets[si].completedAt = Date()
-                                                    state.restUntil = Date().addingTimeInterval(90)
-                                                } else {
-                                                    state.active?.exercises[ei].sets[si].completedAt = nil
-                                                    state.restUntil = nil
-                                                }
+                                                state.setActiveSetCompletion(exerciseID: exercise.id, setID: set.id,
+                                                                             completed: set.completedAt == nil)
                                             }
                                         } label: { Image(systemName: set.completedAt == nil ? "circle" : "checkmark.circle.fill").font(.title2) }
                                         .disabled(set.completedAt == nil && (set.reps < 1 || exercise.remainingSetsSkipped == true))
