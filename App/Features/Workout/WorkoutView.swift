@@ -52,11 +52,11 @@ struct WorkoutView: View {
                                     HStack {
                                         Text("\(si + 1)").foregroundStyle(.secondary)
                                         LiveSetField(title: "Reps", value: Double(set.reps), maximum: 999, integerOnly: true) { value in
-                                            store.update { $0.active?.exercises[ei].sets[si].reps = Int(value) }
+                                            store.update { $0.editActiveSet(exerciseID: exercise.id, setID: set.id, reps: value) }
                                         }.focused($keyboardFocused).disabled(exercise.remainingSetsSkipped == true && set.completedAt == nil)
                                         Text("×")
                                         LiveSetField(title: "Weight in pounds", value: set.weight, maximum: 9999, integerOnly: false) { value in
-                                            store.update { $0.active?.exercises[ei].sets[si].weight = value }
+                                            store.update { $0.editActiveSet(exerciseID: exercise.id, setID: set.id, weight: value) }
                                         }.focused($keyboardFocused).disabled(exercise.remainingSetsSkipped == true && set.completedAt == nil)
                                         Text("lb").font(.caption)
                                         Button {

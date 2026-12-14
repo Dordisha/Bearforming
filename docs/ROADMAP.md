@@ -179,3 +179,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Identity-based idempotent set completion/undo with current skip/input validation and stable repeated-completion rest deadline.
 - [x] Synthetic persistence/reorder/stale-action/invalid-input/isolation regressions; BF-T08/BF-T09 native refinements await approval.
 - [ ] Identity-safe numeric edits, alternative import application, progression and approved native acceptance remain outstanding.
+
+## December 14 increment
+- [x] Identity-safe reps/weight writes with finite/bounds/skip validation and atomic rejection; completed-set corrections preserved.
+- [x] Synthetic reordered/persistence/stale/invalid/skip/isolation regressions; BF-T06/BF-T07 native refinements await approval.
+- [ ] Alternative import application, progression and approved native acceptance remain outstanding.

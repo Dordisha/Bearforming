@@ -73,6 +73,20 @@ public struct CardioTimer: Codable, Equatable, Identifiable {
     }
 }
 public struct FitnessState: Codable, Equatable {
+    /// Validate the whole edit before touching a live set; stale IDs never target a replacement.
+    @discardableResult
+    public mutating func editActiveSet(exerciseID: UUID, setID: UUID, reps: Double? = nil, weight: Double? = nil) -> Bool {
+        guard reps != nil || weight != nil,
+              let ei = active?.exercises.firstIndex(where: { $0.id == exerciseID }),
+              let exercise = active?.exercises[ei],
+              let si = exercise.sets.firstIndex(where: { $0.id == setID }),
+              exercise.remainingSetsSkipped != true || exercise.sets[si].completedAt != nil else { return false }
+        if let reps { guard reps.isFinite, (0...999).contains(reps), reps.rounded() == reps else { return false } }
+        if let weight { guard weight.isFinite, (0...9999).contains(weight) else { return false } }
+        if let reps { active?.exercises[ei].sets[si].reps = Int(reps) }
+        if let weight { active?.exercises[ei].sets[si].weight = weight }
+        return true
+    }
     /// Explicit, idempotent completion intent keyed to the current exercise/set.
     @discardableResult
     public mutating func setActiveSetCompletion(exerciseID: UUID, setID: UUID, completed: Bool, now: Date = Date()) -> Bool {
