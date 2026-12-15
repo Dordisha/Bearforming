@@ -20,7 +20,7 @@ struct WorkoutView: View {
                                 }
                             }
                         }
-                        ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { ei, exercise in
+                        ForEach(workout.exercises) { exercise in
                             Section {
                                 if let previous = store.state.previousPerformance(for: exercise.name) {
                                     Text("Last: " + previous.sets.filter { $0.completedAt != nil }.map { "\($0.reps) × \($0.weight.formatted()) lb" }.joined(separator: ", "))
@@ -75,7 +75,7 @@ struct WorkoutView: View {
                                 if exercise.remainingSetsSkipped == true {
                                     Text("Remaining sets skipped. Completed sets and the authored plan are retained.").font(.caption)
                                 }
-                                Button("Add set") { store.update { $0.active?.exercises[ei].sets.append(LoggedSet()) } }
+                                Button("Add set") { store.update { $0.addActiveSet(workoutID: workout.id, exerciseID: exercise.id) } }
                                     .disabled(exercise.remainingSetsSkipped == true)
                                 Menu("Substitute exercise") {
                                     ForEach(["Leg press", "Goblet squat", "Dumbbell bench press", "Seated row", "Lat pulldown", "Leg curl", "Leg extension"].filter { $0 != exercise.name }, id: \.self) { name in
@@ -88,9 +88,9 @@ struct WorkoutView: View {
                         Section("Add an exercise") {
                             TextField("Exercise name", text: $exerciseName)
                             Button("Add exercise") {
-                                let name = exerciseName.trimmingCharacters(in: .whitespacesAndNewlines)
-                                store.update { $0.active?.exercises.append(Exercise(name: name)) }
-                                if store.error == nil { exerciseName = "" }
+                                var added = false
+                                store.update { added = $0.addActiveExercise(workoutID: workout.id, name: exerciseName) }
+                                if added && store.error == nil { exerciseName = "" }
                             }.disabled(exerciseName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
                         Button("Finish workout") { finishConfirmation = true }

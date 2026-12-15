@@ -184,3 +184,9 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Identity-safe reps/weight writes with finite/bounds/skip validation and atomic rejection; completed-set corrections preserved.
 - [x] Synthetic reordered/persistence/stale/invalid/skip/isolation regressions; BF-T06/BF-T07 native refinements await approval.
 - [ ] Alternative import application, progression and approved native acceptance remain outstanding.
+
+## December 15 increment
+- [x] Verified December 14 candidate: 147 unit tests passed and unsigned simulator SDK compilation succeeded; native acceptance still unrun.
+- [x] Guard Add set/Add exercise by displayed workout identity and current exercise/skip state; preserve custom movements and pending-only additions.
+- [x] Synthetic reorder/disk-reload/skip/replacement/removal/next-session regressions; existing native scenario refinements await owner vetting.
+- [ ] Alternative import application, progression and approved native acceptance remain outstanding.

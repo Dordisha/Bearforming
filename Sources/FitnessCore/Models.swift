@@ -73,6 +73,23 @@ public struct CardioTimer: Codable, Equatable, Identifiable {
     }
 }
 public struct FitnessState: Codable, Equatable {
+    /// Append only to the session and exercise the user was viewing.
+    @discardableResult
+    public mutating func addActiveSet(workoutID: UUID, exerciseID: UUID) -> Bool {
+        guard active?.id == workoutID,
+              let index = active?.exercises.firstIndex(where: { $0.id == exerciseID }),
+              active?.exercises[index].remainingSetsSkipped != true else { return false }
+        active?.exercises[index].sets.append(LoggedSet())
+        return true
+    }
+    /// Custom movements remain supported; a delayed action cannot edit a new session.
+    @discardableResult
+    public mutating func addActiveExercise(workoutID: UUID, name: String) -> Bool {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard active?.id == workoutID, !name.isEmpty else { return false }
+        active?.exercises.append(Exercise(name: name))
+        return true
+    }
     /// Validate the whole edit before touching a live set; stale IDs never target a replacement.
     @discardableResult
     public mutating func editActiveSet(exerciseID: UUID, setID: UUID, reps: Double? = nil, weight: Double? = nil) -> Bool {
