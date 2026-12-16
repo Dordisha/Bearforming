@@ -342,6 +342,13 @@ public struct FitnessState: Codable, Equatable {
         sessionFocus = nil
         restUntil = nil
     }
+    /// A confirmation belongs to the displayed session, never a later one.
+    @discardableResult
+    public mutating func finishWorkout(workoutID: UUID, now: Date = Date()) -> Bool {
+        guard active?.id == workoutID else { return false }
+        finishWorkout(now: now)
+        return true
+    }
     public mutating func finishWorkout(now: Date = Date()) {
         guard var workout = active else { return }
         workout.finishedAt = now

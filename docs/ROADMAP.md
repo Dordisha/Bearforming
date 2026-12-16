@@ -190,3 +190,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Guard Add set/Add exercise by displayed workout identity and current exercise/skip state; preserve custom movements and pending-only additions.
 - [x] Synthetic reorder/disk-reload/skip/replacement/removal/next-session regressions; existing native scenario refinements await owner vetting.
 - [ ] Alternative import application, progression and approved native acceptance remain outstanding.
+
+## December 16 increment
+- [x] Bind finish confirmation to the displayed workout; stale/repeated confirmation cannot save a later session.
+- [x] Synthetic partial-plan/reload/repeated/next-session regressions; BF-T11 refinement awaits owner vetting.
+- [ ] Alternative import application, progression and approved native acceptance remain outstanding.

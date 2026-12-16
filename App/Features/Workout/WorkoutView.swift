@@ -4,6 +4,7 @@ struct WorkoutView: View {
     @EnvironmentObject var store: WorkoutStore
     @State private var exerciseName = ""
     @State private var finishConfirmation = false
+    @State private var finishingWorkoutID: UUID?
     @State private var reviewDraft: JourneyEntry?
     @FocusState private var keyboardFocused: Bool
     var body: some View {
@@ -93,7 +94,10 @@ struct WorkoutView: View {
                                 if added && store.error == nil { exerciseName = "" }
                             }.disabled(exerciseName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
-                        Button("Finish workout") { finishConfirmation = true }
+                        Button("Finish workout") {
+                            finishingWorkoutID = workout.id
+                            finishConfirmation = true
+                        }
                     }.scrollDismissesKeyboard(.interactively)
                 } else { ContentUnavailableView("Ready when you are", systemImage: "dumbbell", description: Text("Start a session from Today.")) }
             }.navigationTitle("Workout")
@@ -116,7 +120,9 @@ struct WorkoutView: View {
                 }
             }
             .confirmationDialog("Save this workout to Journey?", isPresented: $finishConfirmation, titleVisibility: .visible) {
-                Button("Finish and save") { store.update { $0.finishWorkout() } }
+                Button("Finish and save") {
+                    if let id = finishingWorkoutID { store.update { $0.finishWorkout(workoutID: id) } }
+                }
                 Button("Keep training", role: .cancel) {}
             }
         }
