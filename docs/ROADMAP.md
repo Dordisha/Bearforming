@@ -195,3 +195,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Bind finish confirmation to the displayed workout; stale/repeated confirmation cannot save a later session.
 - [x] Synthetic partial-plan/reload/repeated/next-session regressions; BF-T11 refinement awaits owner vetting.
 - [ ] Alternative import application, progression and approved native acceptance remain outstanding.
+
+## December 17 increment
+- [x] Verified December 16 candidate: 152 tests and unsigned simulator SDK compilation passed.
+- [x] Journey filter and status distinguish pending source comparisons from completed keep-saved decisions; existing regression extended for new/reopened/orphan alternatives.
+- [ ] Alternative application/revocation, progression and owner-vetted BF-T17 native acceptance remain outstanding.

@@ -260,6 +260,13 @@ public struct FitnessState: Codable, Equatable {
     public var entries: [JourneyEntry]?
     /// Alternative raw sources only; never activity or planning evidence.
     public var importSourceVariants: [ImportSourceVariant]?
+    /// Review navigation only; unresolved alternatives are never activity evidence.
+    public var sourceIDsNeedingComparison: Set<String> {
+        let savedIDs = Set((entries ?? []).map(\.sourceID))
+        return Set((importSourceVariants ?? []).filter {
+            $0.keptSavedRecord != true && savedIDs.contains($0.sourceID)
+        }.map(\.sourceID))
+    }
     public var profile: TrainingProfile?
     public var schemaVersion = 1
     public var active: Workout?

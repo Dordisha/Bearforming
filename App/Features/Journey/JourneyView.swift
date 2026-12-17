@@ -6,6 +6,7 @@ struct JourneyView: View {
     @State private var importer = false
     @State private var draft: JourneyEntry?
     @State private var importMessage: String?
+    @State private var needsSourceComparisonOnly = false
     var body: some View {
         NavigationStack {
             List {
@@ -13,7 +14,18 @@ struct JourneyView: View {
                     Button("Add weight, cardio, ride or milestone") { draft = JourneyEntry() }
                     Button("Import ChatGPT conversation JSON") { importer = true }
                     Text("Select conversations.json or a numbered conversation JSON part, one file at a time (up to 50 MB per file). Extract ZIP files first; ZIP import is not supported. Imports stay pending until reviewed. Original message text is retained; nothing is uploaded.").font(.caption)
-                    ForEach((store.state.entries ?? []).sorted { $0.date > $1.date }) { entry in
+                    let pendingSources = store.state.sourceIDsNeedingComparison
+                    let visibleEntries = (store.state.entries ?? []).filter {
+                        !needsSourceComparisonOnly || pendingSources.contains($0.sourceID)
+                    }.sorted { $0.date > $1.date }
+                    if !(store.state.importSourceVariants ?? []).isEmpty {
+                        Toggle("Needs source comparison only", isOn: $needsSourceComparisonOnly)
+                    }
+                    if needsSourceComparisonOnly && visibleEntries.isEmpty {
+                        Text("No records need source comparison.").font(.caption)
+                        Button("Show all records") { needsSourceComparisonOnly = false }
+                    }
+                    ForEach(visibleEntries) { entry in
                         Button { draft = entry } label: {
                             VStack(alignment: .leading) {
                                 Text(entry.category).font(.headline)
@@ -24,7 +36,9 @@ struct JourneyView: View {
                                 }
                                 Text(entry.approved ? "Reviewed • \(entry.status)" : "Needs review • \(entry.status)").font(.caption)
                                 if (store.state.importSourceVariants ?? []).contains(where: { $0.sourceID == entry.sourceID }) {
-                                    Text("Alternative source available • not applied").font(.caption)
+                                    Text(pendingSources.contains(entry.sourceID)
+                                         ? "Source comparison needed • alternatives not applied"
+                                         : "Source comparison complete • saved record kept").font(.caption)
                                 }
                             }
                         }.foregroundStyle(.primary)
