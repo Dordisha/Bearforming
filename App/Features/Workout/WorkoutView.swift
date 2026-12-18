@@ -24,8 +24,13 @@ struct WorkoutView: View {
                         ForEach(workout.exercises) { exercise in
                             Section {
                                 if let previous = store.state.previousPerformance(for: exercise.name) {
-                                    Text("Last: " + previous.sets.filter { $0.completedAt != nil }.map { "\($0.reps) × \($0.weight.formatted()) lb" }.joined(separator: ", "))
+                                    Text("Previous logged sets: " + previous.sets.map { "\($0.reps) × \($0.weight.formatted()) lb" }.joined(separator: ", "))
                                         .font(.footnote).foregroundStyle(.secondary)
+                                    if let completedAt = previous.sets.compactMap(\.completedAt).max() {
+                                        Text("Latest set completed: \(completedAt.formatted(date: .abbreviated, time: .shortened))")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Text("Reference history, not a suggested load.").font(.caption).foregroundStyle(.secondary)
                                 } else { Text("No previous logged performance").font(.footnote).foregroundStyle(.secondary) }
                                 let reviewed = store.state.reviewedLiftingEvidence(for: exercise.name)
                                 if !reviewed.isEmpty {

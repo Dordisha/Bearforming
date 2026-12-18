@@ -200,3 +200,7 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Verified December 16 candidate: 152 tests and unsigned simulator SDK compilation passed.
 - [x] Journey filter and status distinguish pending source comparisons from completed keep-saved decisions; existing regression extended for new/reopened/orphan alternatives.
 - [ ] Alternative application/revocation, progression and owner-vetted BF-T17 native acceptance remain outstanding.
+
+## December 18 increment
+- [x] Previous logged sets display their actual latest completion timestamp and explicit reference-only wording; existing evidence selection reused.
+- [ ] Owner-vet BF-T14 timestamp/locale/reopen and BF-T20 readability refinement; alternative application/revocation and guarded progression remain outstanding.
