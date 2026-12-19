@@ -204,3 +204,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 ## December 18 increment
 - [x] Previous logged sets display their actual latest completion timestamp and explicit reference-only wording; existing evidence selection reused.
 - [ ] Owner-vet BF-T14 timestamp/locale/reopen and BF-T20 readability refinement; alternative application/revocation and guarded progression remain outstanding.
+
+## December 19 validation recovery
+- [x] Resolved cancelled December 18 job by retrying the existing workflow: 152 tests passed, zero failures/skips; unsigned simulator SDK compilation succeeded.
+- [x] Saved validation evidence and checkpoint; no app-code fix needed or feature change introduced.
+- [ ] Native approval/execution, alternative application/revocation and guarded progression remain outstanding.
