@@ -2,6 +2,48 @@ import XCTest
 @testable import FitnessCore
 
 final class ActiveSetEditTests: XCTestCase {
+    func testZeroRepCorrectionRevokesEvidenceAcrossReloadAndFinish() throws {
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let plan = ["Seated row", "Leg press", "Lat pulldown", "Leg curl", "Leg extension", "Dumbbell bench press"].map { Exercise(name: $0) }
+        var state = FitnessState(); state.startWorkout(exercises: plan, now: now.addingTimeInterval(-60))
+        let a = plan[0]; let id = a.sets[0].id
+        XCTAssertTrue(state.setActiveSetCompletion(exerciseID: a.id, setID: id, completed: true, now: now))
+        let completed = state
+        // Zero load is valid and must not be confused with zero repetitions.
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: id, weight: 0))
+        XCTAssertEqual(state.active, completed.active)
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: id, reps: 0))
+        XCTAssertNil(state.active?.exercises[0].sets[0].completedAt); XCTAssertNil(state.restUntil)
+        XCTAssertTrue(state.active!.completedExercises(now: now).isEmpty)
+        state = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: id, reps: 12))
+        XCTAssertNil(state.active?.exercises[0].sets[0].completedAt)
+        state.finishWorkout(now: now.addingTimeInterval(60))
+        XCTAssertEqual(state.history[0].exercises.count, 6)
+        XCTAssertTrue(state.history[0].completedExercises(now: now.addingTimeInterval(60)).isEmpty)
+        XCTAssertNil(state.previousPerformance(for: a.name, now: now.addingTimeInterval(60)))
+        XCTAssertEqual(state.history[0].exercises[1], plan[1])
+    }
+    func testZeroCorrectionOnSkippedCompletedSetRequiresRestoreAndFreshCompletion() {
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let a = Exercise(name: "Seated row")
+        var state = FitnessState(); state.startWorkout(exercises: [a], now: now.addingTimeInterval(-60))
+        let id = a.sets[0].id
+        XCTAssertTrue(state.setActiveSetCompletion(exerciseID: a.id, setID: id, completed: true, now: now))
+        state.setRemainingSetsSkipped(exerciseID: a.id, skipped: true)
+        let before = state
+        XCTAssertFalse(state.editActiveSet(exerciseID: a.id, setID: id, reps: 0, weight: -1))
+        XCTAssertEqual(state, before)
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: id, reps: 0))
+        XCTAssertEqual(state.active?.exercises[0].remainingSetsSkipped, true)
+        XCTAssertFalse(state.editActiveSet(exerciseID: a.id, setID: id, reps: 8))
+        state.setRemainingSetsSkipped(exerciseID: a.id, skipped: false)
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: id, reps: 8))
+        XCTAssertTrue(state.setActiveSetCompletion(exerciseID: a.id, setID: id, completed: true, now: now.addingTimeInterval(30)))
+        let deadline = state.restUntil
+        XCTAssertTrue(state.editActiveSet(exerciseID: a.id, setID: a.sets[1].id, reps: 0))
+        XCTAssertEqual(state.restUntil, deadline) // An already-pending row does not undo another completion.
+    }
     func testReorderedIdentityEditsPersistWithoutChangingCompletionOrOtherState() throws {
         var a = Exercise(name: "Seated row"); let b = Exercise(name: "Leg press")
         let date = Date(timeIntervalSince1970: 2_000_000_000)

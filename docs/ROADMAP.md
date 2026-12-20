@@ -209,3 +209,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Resolved cancelled December 18 job by retrying the existing workflow: 152 tests passed, zero failures/skips; unsigned simulator SDK compilation succeeded.
 - [x] Saved validation evidence and checkpoint; no app-code fix needed or feature change introduced.
 - [ ] Native approval/execution, alternative application/revocation and guarded progression remain outstanding.
+
+## December 20 increment
+- [x] Zero-rep correction of an active completed set now undoes completion/rest; positive edits require fresh completion, zero load remains valid.
+- [x] Synthetic reload/partial-history/skip/restore/invalid-edit regressions; existing BF-T06/BF-T08 refinement awaits vetting.
+- [ ] Alternative-source application/revocation, guarded progression and approved native acceptance remain outstanding.

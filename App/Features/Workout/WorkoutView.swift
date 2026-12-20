@@ -14,6 +14,7 @@ struct WorkoutView: View {
                     List {
                         Section {
                             Label("Changes save automatically", systemImage: "checkmark.shield")
+                            Text("Setting a completed set to 0 reps undoes its completion. Mark it complete again after correcting the reps.").font(.caption)
                             TimelineView(.periodic(from: .now, by: 1)) { context in
                                 let remaining = max(0, Int((store.state.restUntil ?? context.date).timeIntervalSince(context.date).rounded(.up)))
                                 if remaining > 0 {

@@ -102,6 +102,11 @@ public struct FitnessState: Codable, Equatable {
         if let weight { guard weight.isFinite, (0...9999).contains(weight) else { return false } }
         if let reps { active?.exercises[ei].sets[si].reps = Int(reps) }
         if let weight { active?.exercises[ei].sets[si].weight = weight }
+        // Zero reps cannot remain completed evidence. Match explicit Undo behavior.
+        if reps == 0 && exercise.sets[si].completedAt != nil {
+            active?.exercises[ei].sets[si].completedAt = nil
+            restUntil = nil
+        }
         return true
     }
     /// Explicit, idempotent completion intent keyed to the current exercise/set.
