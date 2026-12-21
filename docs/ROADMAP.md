@@ -214,3 +214,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Zero-rep correction of an active completed set now undoes completion/rest; positive edits require fresh completion, zero load remains valid.
 - [x] Synthetic reload/partial-history/skip/restore/invalid-edit regressions; existing BF-T06/BF-T08 refinement awaits vetting.
 - [ ] Alternative-source application/revocation, guarded progression and approved native acceptance remain outstanding.
+
+## December 21 increment
+- [x] Corrected review text revokes lifting quantity confirmation/familiarity while preserving entered rows and original evidence; save/reopen required before fresh confirmation.
+- [x] Synthetic correction/reload/revert/unknown-quantity/isolation regressions; record-date edits and keep-saved comparisons retain unchanged confirmations.
+- [ ] Existing BF-T17 correction refinement awaits owner vetting; alternative-source application, numeric progression and native acceptance remain outstanding.

@@ -121,6 +121,7 @@ struct EntryEditor: View {
     }
     let save: (JourneyEntry, [ImportSourceVariant: Bool]) -> Void
     let remove: () -> Void
+    private var needsLiftingReconfirmation: Bool { store.state.liftingReviewNeedsReconfirmation(entry) }
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
@@ -142,7 +143,10 @@ struct EntryEditor: View {
                 }
                 Section("Record • include original units") { TextEditor(text: $entry.text).frame(minHeight: 140) }
                 if ["Lifting", "Imported conversation"].contains(entry.category) || !liftingOccurrences.isEmpty {
-                    LiftingOccurrenceReview(occurrences: $liftingOccurrences)
+                    if needsLiftingReconfirmation {
+                        Text("The record text has changed. Save this correction, then reopen to confirm the lifting quantities and enable familiarity again. Entered rows and original evidence are kept.").font(.caption)
+                    }
+                    LiftingOccurrenceReview(occurrences: $liftingOccurrences, confirmationAllowed: !needsLiftingReconfirmation)
                 }
                 Section("Source") {
                     if let role = entry.originalRole {
@@ -192,6 +196,9 @@ struct EntryEditor: View {
                 Text("Reviewed notes can be shown by Coach. Imported free text is not converted to lifting volume or used to choose loads.").font(.caption)
                 Button("Delete record", role: .destructive, action: remove)
             }.navigationTitle("Review record")
+            .onChange(of: entry.text) { _ in
+                for index in liftingOccurrences.indices { liftingOccurrences[index].clearQuantityConfirmation() }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save") { if let updated = validatedEntry { save(updated, variantDecisions) } }.disabled(validatedEntry == nil || entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
@@ -202,6 +209,7 @@ struct EntryEditor: View {
 
 private struct LiftingOccurrenceReview: View {
     @Binding var occurrences: [LiftingOccurrence]
+    let confirmationAllowed: Bool
     var body: some View {
         Section("Lifting occurrences • manual review") {
             Text("Add only what the source supports, one movement and workout day per row. Use direct owner corrections, not assistant recaps. Leave an unknown day blank; the message date is not substituted.").font(.caption)
@@ -221,7 +229,7 @@ private struct LiftingOccurrenceReview: View {
                     Picker("Occurrence status", selection: $occurrence.status) {
                         ForEach(LiftingOccurrence.statuses, id: \.self) { Text($0) }
                     }
-                    LiftingQuantityReview(occurrence: $occurrence)
+                    LiftingQuantityReview(occurrence: $occurrence, confirmationAllowed: confirmationAllowed)
                     if !occurrence.isValid { Text("Check the movement, workout date and set values. Leave unknown values blank.").foregroundStyle(.orange) }
                     Button("Remove occurrence", role: .destructive) { occurrences.removeAll { $0.id == occurrence.id } }
                 }
@@ -234,6 +242,7 @@ private struct LiftingOccurrenceReview: View {
 
 private struct LiftingQuantityReview: View {
     @Binding var occurrence: LiftingOccurrence
+    let confirmationAllowed: Bool
     private var sets: Binding<[LiftingSetReview]> {
         Binding(get: { occurrence.reviewedSets ?? [] }, set: { occurrence.reviewedSets = $0.isEmpty ? nil : $0 })
     }
@@ -255,13 +264,13 @@ private struct LiftingQuantityReview: View {
                 var values = occurrence.reviewedSets ?? []; values.append(LiftingSetReview()); occurrence.reviewedSets = values
             }
             Toggle("I confirm these completed sets and units", isOn: Binding(
-                get: { occurrence.quantitiesAreConfirmed },
+                get: { confirmationAllowed && occurrence.quantitiesAreConfirmed },
                 set: { value in if value { occurrence.confirmQuantities() } else { occurrence.clearQuantityConfirmation() } }
-            )).disabled(!occurrence.canConfirmQuantities())
+            )).disabled(!confirmationAllowed || !occurrence.canConfirmQuantities())
             Toggle("Use this movement as familiar", isOn: Binding(
-                get: { occurrence.useForFamiliarity == true },
+                get: { confirmationAllowed && occurrence.useForFamiliarity == true },
                 set: { occurrence.setFamiliarityUse($0) }
-            )).disabled(!occurrence.quantitiesAreConfirmed || occurrence.catalogExerciseName == nil)
+            )).disabled(!confirmationAllowed || !occurrence.quantitiesAreConfirmed || occurrence.catalogExerciseName == nil)
             Text("Optional: after this record is reviewed and marked completed, use the matched movement when building a new suggestion. Existing drafts stay unchanged. Imported weights and dates do not set loads or recovery timing. Editing the occurrence clears this choice.").font(.caption)
             if let blocker = occurrence.quantityConfirmationBlocker() {
                 Text(blocker).font(.caption).accessibilityLabel("Confirmation unavailable. " + blocker)

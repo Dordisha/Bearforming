@@ -182,11 +182,17 @@ public struct FitnessState: Codable, Equatable {
     }
     public mutating func discardCardio() { activeCardio = nil }
 
+    /// A corrected narrative needs a fresh review of any previously entered quantities.
+    /// Record dates are deliberately excluded: they are not occurrence/workout dates.
+    public func liftingReviewNeedsReconfirmation(_ entry: JourneyEntry) -> Bool {
+        guard let saved = (entries ?? []).first(where: { $0.id == entry.id }) else { return false }
+        return saved.text != entry.text
+    }
     /// Upsert one explicit record without touching strength/session state.
     public mutating func saveJourneyEntry(_ entry: JourneyEntry) {
         var entry = entry
-        // Revoking parent review must not leave dormant approvals that revive later.
-        if !entry.isEligibleLiftingReview {
+        // Revocation or corrected narrative must not leave dormant quantity approvals.
+        if !entry.isEligibleLiftingReview || liftingReviewNeedsReconfirmation(entry) {
             if let rows = entry.liftingOccurrences {
                 entry.liftingOccurrences = rows.map { row in
                     var row = row; row.clearQuantityConfirmation(); return row

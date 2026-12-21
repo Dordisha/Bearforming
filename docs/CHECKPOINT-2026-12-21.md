@@ -1,0 +1,19 @@
+# Bearforming checkpoint — December 21, 2026
+
+Verified Dordisha/Bearforming draft PR #6 at 07b5271971ae5687b59cd74ce9c9d927a4b808a7, tree 82c3e24a5509d694cbd41fedc9a400846fc7a31a, matching clean local source. Retrieved checkpoint/backlog, existing issue #2, PR/discussion, Library market direction/native proposal and recent project context. No newer source, owner instruction or approved native scenario list found. Previous final source passed 154 tests and unsigned simulator SDK compilation. Existing partial-finish, adjacent-day/unknown-quantity and numbered-export regressions retained without duplication or personal workout fixtures.
+
+## Corrected review text invalidates lifting confirmations
+
+Changing an existing record's narrative could previously leave old quantities confirmed and opted into familiarity, even if the correction contradicted those quantities. Saving changed text now clears all lifting quantity confirmations and familiarity choices in that record. Entered occurrences, dates, sets, unknown values, original message evidence and the explicitly reviewed narrative remain intact. Other records, active workout, saved six-movement draft, history and recovery state are untouched. This does not infer how the correction maps to individual movements or days.
+
+The editor clears local confirmations when text changes, including an edit followed by a revert. While text differs from the saved record, confirmation/familiarity controls are disabled with instructions to save the correction and reopen for fresh quantity review. The core save gate also rejects carried-over confirmations. Cancel retains the durable record; existing transactional persistence handles save failures. Record-date-only edits and keep-saved source comparisons do not revoke quantities because neither changes the reviewed narrative or explicit workout dates. No source alternative is automatically applied.
+
+Two synthetic regression tests cover correction/save/disk reload/revert/reconfirmation, preserved unknown quantities and source evidence, other-record/session isolation, and date/comparison distinctions. Existing tests remain intact. App version 0.1.0 (1).
+
+## Validation and pending native acceptance
+
+Expected final suite: 156 core tests. Exact final commit/tree and observed hosted regression/unsigned SDK results are recorded in PR #6 after validation. Local diff check passed; Scripts/check.sh is blocked by missing Swift/macOS/Xcode on Linux. Interactive simulator/device unavailable. Native executed 0; approved cases found 0. Unit tests and unsigned SDK compilation are not native acceptance.
+
+Refine existing critical BF-T17, pending owner vetting (no new case or priority): with synthetic confirmed lifting rows on two dates and one unknown-quantity occurrence, edit the reviewed record text to narrow the second day. Confirm displayed confirmation/familiarity switches clear and cannot be re-enabled before saving/reopening; Cancel must retain the original durable record. Save/reopen must preserve original message, authored rows and unknown fields while excluding unconfirmed evidence from logger/familiarity. Reverting text must not revive confirmations; explicit reconfirmation and opt-in are required after saving. Repeat from the logger's full-record review, and under a write failure using existing BF-T13 coverage. This refinement has not been executed interactively. Existing 20 native proposals remain awaiting approval; overall acceptance requires >=95% of all approved cases and every critical case passing, with blocked/skipped disclosed and never counted as passes.
+
+Next: explicit alternative-source application with preserved prior review/revocation, guarded numeric progression and approved native acceptance. Issue #2 remains import owner. January 2027 is conditional. No new costs, issues, workflows, merge/release, outreach or dashboard feeds.
