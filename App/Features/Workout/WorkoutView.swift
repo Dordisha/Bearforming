@@ -17,8 +17,8 @@ struct WorkoutView: View {
                             Text("Setting a completed set to 0 reps undoes its completion. Mark it complete again after correcting the reps.").font(.caption)
                             TimelineView(.periodic(from: .now, by: 1)) { context in
                                 let remaining = max(0, Int((store.state.restUntil ?? context.date).timeIntervalSince(context.date).rounded(.up)))
-                                if remaining > 0 {
-                                    HStack { Text("Rest: \(remaining)s").monospacedDigit(); Spacer(); Button("Skip") { store.update { $0.restUntil = nil } } }
+                                if remaining > 0, let deadline = store.state.restUntil {
+                                    HStack { Text("Rest: \(remaining)s").monospacedDigit(); Spacer(); Button("Skip") { store.update { $0.skipRest(workoutID: workout.id, deadline: deadline) } } }
                                 }
                             }
                         }

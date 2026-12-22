@@ -182,6 +182,15 @@ public struct FitnessState: Codable, Equatable {
     }
     public mutating func discardCardio() { activeCardio = nil }
 
+    /// Skip only the displayed strength rest interval, never a newer timer/session.
+    @discardableResult
+    public mutating func skipRest(workoutID: UUID, deadline: Date) -> Bool {
+        guard active?.id == workoutID, deadline.timeIntervalSince1970.isFinite,
+              restUntil == deadline else { return false }
+        restUntil = nil
+        return true
+    }
+
     /// A corrected narrative needs a fresh review of any previously entered quantities.
     /// Record dates are deliberately excluded: they are not occurrence/workout dates.
     public func liftingReviewNeedsReconfirmation(_ entry: JourneyEntry) -> Bool {

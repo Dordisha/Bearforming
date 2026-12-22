@@ -219,3 +219,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Corrected review text revokes lifting quantity confirmation/familiarity while preserving entered rows and original evidence; save/reopen required before fresh confirmation.
 - [x] Synthetic correction/reload/revert/unknown-quantity/isolation regressions; record-date edits and keep-saved comparisons retain unchanged confirmations.
 - [ ] Existing BF-T17 correction refinement awaits owner vetting; alternative-source application, numeric progression and native acceptance remain outstanding.
+
+## December 22 increment
+- [x] Verified December 21 final CI: 156 tests passed and unsigned simulator SDK compilation succeeded.
+- [x] Rest Skip now checks displayed workout/deadline; synthetic reload/repeat/newer-timer/session-isolation coverage added.
+- [ ] BF-T09 refinement awaits vetting; alternative-source application, numeric progression and native acceptance remain outstanding.
