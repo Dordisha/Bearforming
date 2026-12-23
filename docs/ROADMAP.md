@@ -224,3 +224,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Verified December 21 final CI: 156 tests passed and unsigned simulator SDK compilation succeeded.
 - [x] Rest Skip now checks displayed workout/deadline; synthetic reload/repeat/newer-timer/session-isolation coverage added.
 - [ ] BF-T09 refinement awaits vetting; alternative-source application, numeric progression and native acceptance remain outstanding.
+
+## December 23 validation recovery
+- [x] Retried cancelled December 22 job: direct logs confirm 158 tests passed, zero failures/skips and unsigned simulator SDK BUILD SUCCEEDED.
+- [x] Saved validation evidence; no app-code fix or duplicate feature/test needed.
+- [ ] Alternative-source application, guarded progression and approved native acceptance remain outstanding.
