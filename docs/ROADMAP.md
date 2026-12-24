@@ -229,3 +229,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Retried cancelled December 22 job: direct logs confirm 158 tests passed, zero failures/skips and unsigned simulator SDK BUILD SUCCEEDED.
 - [x] Saved validation evidence; no app-code fix or duplicate feature/test needed.
 - [ ] Alternative-source application, guarded progression and approved native acceptance remain outstanding.
+
+## December 24 increment
+- [x] Shared cycling evidence gate excludes imported non-owner author roles from generated and saved Today explanations; preserves legacy/manual records and existing date/review gates.
+- [x] Synthetic author/persistence/unknown-quantity/draft-isolation regression; BF-T17 refinement saved pending owner vetting.
+- [ ] Final CI, alternative-source application, guarded progression and approved native acceptance remain outstanding.

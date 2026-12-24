@@ -620,6 +620,13 @@ public struct JourneyEntry: Codable, Identifiable, Equatable {
     public var cardioEffort: String?
     public static let cardioEfforts = ["Unknown", "Easy", "Moderate", "Hard"]
     public var isCardio: Bool { category == "Cycling" || category == "Cardio" }
+    /// Reviewed owner/manual evidence only; imported assistant advice is not a ride.
+    public func isRecentCompletedCycling(now: Date = Date()) -> Bool {
+        let age = now.timeIntervalSince(date)
+        return category == "Cycling" && approved && status == "completed"
+            && (originalRole == nil || originalRole == "user")
+            && age.isFinite && age >= 0 && age < 172800
+    }
     /// Explicit user input only. Empty duration and unknown effort stay unknown.
     /// Never infer completion, review, duration or effort from free text.
     public mutating func setCardioDetails(duration: String, effort: String) -> Bool {
@@ -794,9 +801,7 @@ public struct TrainingPlan {
             pools[item.group]!.removeFirst()
         }
         let recentCycling = (state.entries ?? []).contains { entry in
-            let age = now.timeIntervalSince(entry.date)
-            return entry.category == "Cycling" && entry.approved && entry.status == "completed"
-                && age >= 0 && age < 172800
+            entry.isRecentCompletedCycling(now: now)
         }
         let reduced = profile.readiness == "Low energy" || profile.returning == true
         let target = min(reduced ? 4 : 7, max(1, profile.targetCount ?? (profile.minutes < 35 ? 4 : 6)))
@@ -848,9 +853,7 @@ public struct SessionPreviewSummary {
             text += " This draft includes exercises with completed sets logged within 48 hours. Review before starting; your draft has not been changed."
         }
         if (state.entries ?? []).contains(where: { entry in
-            let age = now.timeIntervalSince(entry.date)
-            return entry.category == "Cycling" && entry.approved && entry.status == "completed"
-                && age >= 0 && age < 172800
+            entry.isRecentCompletedCycling(now: now)
         }) {
             text += " Your reviewed records include completed cycling within 48 hours. Check your energy and leg fatigue; ride intensity is not used to automatically change this draft or mark warmup complete."
         }

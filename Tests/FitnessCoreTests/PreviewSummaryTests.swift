@@ -71,4 +71,25 @@ final class PreviewSummaryTests: XCTestCase {
         state.startWorkout(exercises: state.plannedExercises!, now: now)
         XCTAssertNil(state.active)
     }
+    func testCyclingAuthorGateMatchesPlanAndSavedDraftAcrossReload() throws {
+        for role in [nil, "user", "assistant", "system", "tool", "unknown"] as [String?] {
+            var entry = JourneyEntry(); entry.category = "Cycling"; entry.status = "completed"
+            entry.approved = true; entry.date = now.addingTimeInterval(-60)
+            entry.originalRole = role; entry.originalText = "Synthetic cycling note; duration and effort unknown"
+            var state = FitnessState(); state.preparePreviewIfNeeded(now: now)
+            let draft = state.plannedExercises
+            state.saveJourneyEntry(entry)
+            state = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
+            let before = state
+            let eligible = role == nil || role == "user"
+            XCTAssertEqual(entry.isRecentCompletedCycling(now: now), eligible)
+            XCTAssertEqual(TrainingPlan(state: state, now: now).explanation.contains("completed cycling within 48 hours"), eligible)
+            XCTAssertEqual(SessionPreviewSummary(state: state, now: now).explanation.contains("completed cycling within 48 hours"), eligible)
+            XCTAssertEqual(state, before); XCTAssertEqual(state.plannedExercises, draft)
+            XCTAssertEqual(state.plannedExercises?.count, 6); XCTAssertTrue(state.history.isEmpty)
+            XCTAssertNil(state.entries?.first?.durationMinutes); XCTAssertNil(state.entries?.first?.cardioEffort)
+            XCTAssertEqual(state.entries?.first?.originalText, entry.originalText)
+            XCTAssertFalse(entry.isRecentCompletedCycling(now: Date(timeIntervalSince1970: .nan)))
+        }
+    }
 }
