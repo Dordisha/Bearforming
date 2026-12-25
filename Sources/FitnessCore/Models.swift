@@ -216,6 +216,13 @@ public struct FitnessState: Codable, Equatable {
         }
         entries = saved
     }
+    /// Full review records behind cycling context, newest first; never synthesized rides.
+    public func recentCyclingEvidence(now: Date = Date()) -> [JourneyEntry] {
+        (entries ?? []).filter { $0.isRecentCompletedCycling(now: now) }.sorted {
+            if $0.date != $1.date { return $0.date > $1.date }
+            return $0.id.uuidString < $1.id.uuidString
+        }
+    }
     /// Day-scoped review evidence supports familiarity only, never recovery or loads.
     /// Set membership prevents repeated sources/rows from multiplying influence.
     public func reviewedFamiliarExerciseNames(now: Date = Date()) -> Set<String> {

@@ -85,6 +85,25 @@ struct TodayView: View {
                             .font(.caption)
                     }
                 }
+                let cyclingEvidence = store.state.recentCyclingEvidence()
+                if !cyclingEvidence.isEmpty {
+                    Section("Reviewed cycling context") {
+                        DisclosureGroup("Records within 48 hours: \(cyclingEvidence.count)") {
+                            ForEach(cyclingEvidence) { entry in
+                                Button {
+                                    cardioDraft = store.state.fullReviewRecord(for: entry)
+                                    cardioSaved = false
+                                } label: {
+                                    VStack(alignment: .leading) {
+                                        Text("Review record • \(entry.date.formatted(date: .abbreviated, time: .shortened))")
+                                        Text("Duration: \(entry.durationMinutes.map { "\($0) min" } ?? "unknown") · Effort: \(entry.cardioEffort ?? "unknown")").font(.caption)
+                                    }
+                                }.disabled(!store.loaded)
+                            }
+                        }
+                        Text("These reviewed record dates support the cycling context above. Review a record to correct its date or completion status. Duration and effort do not measure recovery or change your saved workout.").font(.caption)
+                    }
+                }
                 CardioTimerSection { entry in
                     cardioDraft = entry
                     cardioSaved = false

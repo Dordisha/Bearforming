@@ -234,3 +234,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Shared cycling evidence gate excludes imported non-owner author roles from generated and saved Today explanations; preserves legacy/manual records and existing date/review gates.
 - [x] Synthetic author/persistence/unknown-quantity/draft-isolation regression; BF-T17 refinement saved pending owner vetting.
 - [ ] Final CI, alternative-source application, guarded progression and approved native acceptance remain outstanding.
+
+## December 25 increment
+- [x] Verified December 24 baseline: 159 tests passed and unsigned SDK compilation succeeded.
+- [x] Today exposes reviewed cycling source records with date/known quantities and full-record correction/revocation; synthetic ordering/persistence/gating/isolation coverage added.
+- [ ] Existing BF-T15/BF-T17/BF-T20 refinement awaits vetting; alternative-source application, progression and native acceptance remain outstanding.
