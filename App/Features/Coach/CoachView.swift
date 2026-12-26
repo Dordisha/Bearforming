@@ -24,8 +24,7 @@ struct CoachView: View {
         messages.append("You: " + prompt)
         let text = prompt.lowercased()
         if text.contains("today") || text.contains("train") {
-            let plan = TrainingPlan(state: store.state)
-            messages.append("Coach: " + plan.names.joined(separator: ", ") + "\n" + plan.explanation + "\nUpdate your time, equipment and feedback in Today.")
+            messages.append("Coach: " + store.state.coachTodayResponse())
         } else if text.contains("progress") {
             let workouts = store.state.history
             let count = workouts.flatMap(\.exercises).flatMap(\.sets).filter { $0.completedAt != nil }.count
@@ -34,7 +33,7 @@ struct CoachView: View {
             let reviewed = (store.state.entries ?? []).filter { $0.approved && $0.status == "completed" }.sorted { $0.date > $1.date }
             messages.append(reviewed.isEmpty ? "Coach: No reviewed completed records yet. Open Journey to review or add entries." : "Coach: Latest reviewed completed records:\n" + reviewed.prefix(3).map { "\($0.date.formatted(date: .abbreviated, time: .omitted)): \($0.text)\nSource: \($0.source)" }.joined(separator: "\n\n"))
         } else {
-            messages.append("Coach: I can currently explain today's starter session, summarize logged progress, and show reviewed history. Open-ended coaching is not connected yet.")
+            messages.append("Coach: I can currently explain today's saved workout or training state, summarize logged progress, and show reviewed history. Open-ended coaching is not connected yet.")
         }
     }
 }
