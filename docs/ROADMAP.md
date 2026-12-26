@@ -239,3 +239,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Verified December 24 baseline: 159 tests passed and unsigned SDK compilation succeeded.
 - [x] Today exposes reviewed cycling source records with date/known quantities and full-record correction/revocation; synthetic ordering/persistence/gating/isolation coverage added.
 - [ ] Existing BF-T15/BF-T17/BF-T20 refinement awaits vetting; alternative-source application, progression and native acceptance remain outstanding.
+
+## December 26 increment
+- [x] Verified December 25 baseline: 161 tests passed and unsigned SDK compilation succeeded.
+- [x] Coach Today response uses the authored draft/shared explanation and respects recovery, active sessions and pain readiness; two synthetic regression methods added.
+- [ ] Final CI and existing BF-T18/BF-T05 refinement pending; alternative-source application, guarded progression and approved native acceptance remain outstanding.

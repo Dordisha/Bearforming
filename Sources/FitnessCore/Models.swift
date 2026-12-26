@@ -216,6 +216,31 @@ public struct FitnessState: Codable, Equatable {
         }
         entries = saved
     }
+    /// Explain the current actionable state without replacing an authored workout.
+    public func coachTodayResponse(now: Date = Date()) -> String {
+        if profile?.readiness == "Pain or unwell" {
+            return "Pause training while you feel pain or unwell. This app cannot assess symptoms. Your saved workout is preserved."
+        }
+        if recoverySelectedAt != nil {
+            return "Rest / recovery is selected. Your saved workout and next strength slot are preserved. Choose Return to training in Today when you want to resume; this choice does not measure recovery or record activity."
+        }
+        if activeCardio != nil {
+            return "You have a cardio session in progress. Open Today to resume, stop and review, or discard it. Your saved strength workout is preserved; the running timer is not confirmed completed activity."
+        }
+        if active != nil {
+            return "You have a strength workout in progress. Open Workout to continue your saved session. Planned exercises are not completed activity."
+        }
+        if let draft = plannedExercises {
+            let names = draft.map(\.name).joined(separator: ", ")
+            let summary = SessionPreviewSummary(state: self, now: now)
+            return (draft.isEmpty ? "Your saved workout is empty." : "Your saved workout: " + names)
+                + "\n\(summary.exerciseCount) exercises · \(summary.setCount) planned sets. "
+                + summary.explanation + "\nOpen Today to review or edit this workout."
+        }
+        let plan = TrainingPlan(state: self, now: now)
+        return "Unsaved suggestion: " + plan.names.joined(separator: ", ") + "\n" + plan.explanation
+            + "\nOpen Today to prepare and review a saved workout."
+    }
     /// Full review records behind cycling context, newest first; never synthesized rides.
     public func recentCyclingEvidence(now: Date = Date()) -> [JourneyEntry] {
         (entries ?? []).filter { $0.isRecentCompletedCycling(now: now) }.sorted {
