@@ -216,6 +216,24 @@ public struct FitnessState: Codable, Equatable {
         }
         entries = saved
     }
+    /// Count performed activity in finished sessions, without using plans or imports.
+    public func coachProgressResponse(now: Date = Date()) -> String {
+        guard now.timeIntervalSince1970.isFinite else {
+            return "Progress is unavailable because the current date is invalid. Your saved log is unchanged."
+        }
+        var sessions = 0, sets = 0
+        for workout in history {
+            guard workout.startedAt.timeIntervalSince1970.isFinite,
+                  let finished = workout.finishedAt, finished.timeIntervalSince1970.isFinite,
+                  finished >= workout.startedAt, finished <= now else { continue }
+            let count = workout.completedExercises(now: finished).flatMap(\.sets).filter {
+                guard let date = $0.completedAt else { return false }
+                return date.timeIntervalSince1970.isFinite && date >= workout.startedAt
+            }.count
+            if count > 0 { sessions += 1; sets += count }
+        }
+        return "Your saved workout log contains \(sessions) finished sessions with completed activity and \(sets) completed sets. Planned or skipped work, active sessions and imported notes are not included. This alone does not establish body composition or weight-loss changes."
+    }
     /// Explain the current actionable state without replacing an authored workout.
     public func coachTodayResponse(now: Date = Date()) -> String {
         if profile?.readiness == "Pain or unwell" {

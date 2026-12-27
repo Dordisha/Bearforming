@@ -244,3 +244,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Verified December 25 baseline: 161 tests passed and unsigned SDK compilation succeeded.
 - [x] Coach Today response uses the authored draft/shared explanation and respects recovery, active sessions and pain readiness; two synthetic regression methods added.
 - [ ] Final CI and existing BF-T18/BF-T05 refinement pending; alternative-source application, guarded progression and approved native acceptance remain outstanding.
+
+## December 27 increment
+- [x] Confirmed December 26 source and recorded 163-test/SDK-build baseline.
+- [x] Coach progress counts only completed activity within valid finished-session bounds, retaining partial completion and excluding planned/active/imported activity; two synthetic regressions added.
+- [ ] Final CI and existing BF-T18 refinement pending owner vetting; alternative-source application, guarded progression and native acceptance remain outstanding.

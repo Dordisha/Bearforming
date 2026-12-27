@@ -26,9 +26,7 @@ struct CoachView: View {
         if text.contains("today") || text.contains("train") {
             messages.append("Coach: " + store.state.coachTodayResponse())
         } else if text.contains("progress") {
-            let workouts = store.state.history
-            let count = workouts.flatMap(\.exercises).flatMap(\.sets).filter { $0.completedAt != nil }.count
-            messages.append("Coach: Your saved workout log contains \(workouts.count) finished sessions and \(count) completed sets. This alone does not establish body composition or weight-loss changes.")
+            messages.append("Coach: " + store.state.coachProgressResponse())
         } else if text.contains("history") || text.contains("record") {
             let reviewed = (store.state.entries ?? []).filter { $0.approved && $0.status == "completed" }.sorted { $0.date > $1.date }
             messages.append(reviewed.isEmpty ? "Coach: No reviewed completed records yet. Open Journey to review or add entries." : "Coach: Latest reviewed completed records:\n" + reviewed.prefix(3).map { "\($0.date.formatted(date: .abbreviated, time: .omitted)): \($0.text)\nSource: \($0.source)" }.joined(separator: "\n\n"))
