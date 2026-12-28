@@ -249,3 +249,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Confirmed December 26 source and recorded 163-test/SDK-build baseline.
 - [x] Coach progress counts only completed activity within valid finished-session bounds, retaining partial completion and excluding planned/active/imported activity; two synthetic regressions added.
 - [ ] Final CI and existing BF-T18 refinement pending owner vetting; alternative-source application, guarded progression and native acceptance remain outstanding.
+
+## December 28 validation recovery
+- [x] Recovered cancelled December 27 CI: direct retry logs confirm 165 tests passed, zero failures and unsigned simulator SDK BUILD SUCCEEDED on unchanged app/test source.
+- [x] Saved exact commit/tree/job evidence; original pre-execution cancellation retained. No duplicate feature or fixture added.
+- [ ] Existing BF-T18 refinement still awaits owner vetting; alternative-source application, guarded progression and native acceptance remain outstanding.
