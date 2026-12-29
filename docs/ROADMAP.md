@@ -254,3 +254,7 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Recovered cancelled December 27 CI: direct retry logs confirm 165 tests passed, zero failures and unsigned simulator SDK BUILD SUCCEEDED on unchanged app/test source.
 - [x] Saved exact commit/tree/job evidence; original pre-execution cancellation retained. No duplicate feature or fixture added.
 - [ ] Existing BF-T18 refinement still awaits owner vetting; alternative-source application, guarded progression and native acceptance remain outstanding.
+
+## December 29 increment
+- [x] Explicit matching user-authored alternative text adoption into review draft, with fresh approval/quantity review and preserved original evidence; two synthetic regressions added.
+- [ ] Final CI and existing BF-T17 refinement pending; broader source-selection provenance, guarded progression and approved native acceptance remain outstanding.

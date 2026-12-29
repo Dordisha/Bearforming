@@ -165,7 +165,7 @@ struct EntryEditor: View {
                     if let original = entry.originalText { DisclosureGroup("Original message") { Text(original).textSelection(.enabled) } }
                     let variants = (store.state.importSourceVariants ?? []).filter { $0.sourceID == entry.sourceID }
                     if !variants.isEmpty {
-                        Text("Alternative exports are retained for comparison only. They do not replace this record or influence workouts. Choose Keep saved record after comparing an alternative, or leave it needing review. Decisions take effect with Save; Cancel discards changes. Automatic replacement is not available.").font(.caption)
+                        Text("Alternatives do not influence workouts automatically. Keep the saved record, or explicitly use matching user-authored text in this review draft. Using text clears approval, cardio details and lifting confirmations; original evidence and entered lifting rows remain. Review dates and amounts again. Save commits changes; Cancel discards them.").font(.caption)
                         ForEach(Array(variants.enumerated()), id: \.offset) { index, variant in
                             DisclosureGroup("Alternative source \(index + 1) • not applied") {
                                 Toggle("Keep saved record for this alternative", isOn: Binding(
@@ -177,6 +177,17 @@ struct EntryEditor: View {
                                     Text(differences.isEmpty ? "Source evidence matches the original" : "Differs from original: " + differences.joined(separator: ", ")).font(.caption)
                                 }
                                 Text(variant.text ?? "Original text missing").textSelection(.enabled)
+                                if variant.reviewDraft(from: entry) != nil {
+                                    Button("Use text in review draft") {
+                                        if let updated = variant.reviewDraft(from: entry) {
+                                            entry = updated
+                                            liftingOccurrences = updated.liftingOccurrences ?? []
+                                            durationText = ""
+                                            effort = "Unknown"
+                                            variantDecisions[variant] = false
+                                        }
+                                    }
+                                }
                                 Text("Author: \(variant.role ?? "unknown")").font(.caption)
                                 if let timestamp = variant.timestamp {
                                     Text("Message date: \(Date(timeIntervalSince1970: timestamp).formatted())").font(.caption)

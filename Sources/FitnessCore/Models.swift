@@ -498,6 +498,20 @@ public struct StateRepository {
 }
 
 public struct ImportSourceVariant: Codable, Hashable {
+    /// Explicit text-only adoption; original evidence and entered lifting rows survive.
+    public func reviewDraft(from entry: JourneyEntry) -> JourneyEntry? {
+        guard sourceID == entry.sourceID, role == "user", entry.originalRole == "user",
+              let text = text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        var draft = entry
+        draft.text = text
+        draft.approved = false
+        draft.durationMinutes = nil
+        draft.cardioEffort = nil
+        draft.liftingOccurrences = entry.liftingOccurrences?.map { occurrence in
+            var row = occurrence; row.clearQuantityConfirmation(); return row
+        }
+        return draft
+    }
     public internal(set) var keptSavedRecord: Bool?
     public let sourceID: String
     public let text: String?
