@@ -163,6 +163,17 @@ struct EntryEditor: View {
                         Text("Reply to: \(parent)").font(.caption).textSelection(.enabled)
                     }
                     if let original = entry.originalText { DisclosureGroup("Original message") { Text(original).textSelection(.enabled) } }
+                    if let selected = entry.adoptedTextSource {
+                        DisclosureGroup("Selected alternative text source") {
+                            Text("Your review was based on this alternative and may include later edits. It does not replace the original message or confirm activity.").font(.caption)
+                            Text(selected.text ?? "Text unavailable").textSelection(.enabled)
+                            Text("Author: \(selected.role ?? "unknown")").font(.caption)
+                            if let timestamp = selected.timestamp, timestamp.isFinite {
+                                Text("Message date: \(Date(timeIntervalSince1970: timestamp).formatted())").font(.caption)
+                            } else { Text("Message date unknown").font(.caption) }
+                            Text("Reply to: \(selected.parentSourceID ?? "unknown")").font(.caption).textSelection(.enabled)
+                        }
+                    }
                     let variants = (store.state.importSourceVariants ?? []).filter { $0.sourceID == entry.sourceID }
                     if !variants.isEmpty {
                         Text("Alternatives do not influence workouts automatically. Keep the saved record, or explicitly use matching user-authored text in this review draft. Using text clears approval, cardio details and lifting confirmations; original evidence and entered lifting rows remain. Review dates and amounts again. Save commits changes; Cancel discards them.").font(.caption)

@@ -258,3 +258,7 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 ## December 29 increment
 - [x] Explicit matching user-authored alternative text adoption into review draft, with fresh approval/quantity review and preserved original evidence; two synthetic regressions added.
 - [ ] Final CI and existing BF-T17 refinement pending; broader source-selection provenance, guarded progression and approved native acceptance remain outstanding.
+
+## December 30 increment
+- [x] Selected alternative text provenance retained and displayed separately from original evidence; synthetic edit/reload/reimport/second-selection/legacy coverage added.
+- [ ] Final CI, guarded progression and owner-approved native acceptance remain outstanding; existing BF-T17 provenance refinement awaits vetting.

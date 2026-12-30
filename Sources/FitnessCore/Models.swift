@@ -504,6 +504,7 @@ public struct ImportSourceVariant: Codable, Hashable {
               let text = text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         var draft = entry
         draft.text = text
+        draft.adoptedTextSource = sourceIdentity
         draft.approved = false
         draft.durationMinutes = nil
         draft.cardioEffort = nil
@@ -719,6 +720,8 @@ public struct JourneyEntry: Codable, Identifiable, Equatable {
             && (originalRole == nil || originalRole == "user")
     }
     public var originalText: String?
+    /// Last explicitly selected text source, not completion or quantity evidence.
+    public internal(set) var adoptedTextSource: ImportSourceVariant?
     public var originalTimestamp: Double?
     public var originalRole: String?
     public var originalParentSourceID: String?

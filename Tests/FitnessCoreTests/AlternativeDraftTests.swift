@@ -2,6 +2,30 @@ import XCTest
 @testable import FitnessCore
 
 final class AlternativeDraftTests: XCTestCase {
+    func testSelectedSourceSurvivesEditsReimportAndLegacyReload() throws {
+        var original = JourneyEntry(); original.sourceID = "synthetic:provenance"
+        original.originalRole = "user"; original.originalText = "Synthetic original"
+        var alternative = original; alternative.originalText = "Synthetic correction"
+        alternative.originalTimestamp = 1234; alternative.originalParentSourceID = "synthetic:parent"
+        let variant = ImportSourceVariant(alternative)
+        var state = FitnessState(); state.entries = [original]; state.stageImportedEntries([alternative])
+        var draft = try XCTUnwrap(variant.reviewDraft(from: original))
+        draft.text = "Synthetic later review edit"; state.saveJourneyEntry(draft)
+        state = try JSONDecoder().decode(FitnessState.self, from: JSONEncoder().encode(state))
+        state.stageImportedEntries([alternative])
+        let saved = try XCTUnwrap(state.entries?.first)
+        XCTAssertEqual(saved.adoptedTextSource, variant)
+        XCTAssertEqual(saved.text, draft.text); XCTAssertEqual(saved.originalText, original.originalText)
+        XCTAssertFalse(saved.approved); XCTAssertTrue(state.history.isEmpty)
+        var second = alternative; second.originalText = "Synthetic second correction"
+        let next = try XCTUnwrap(ImportSourceVariant(second).reviewDraft(from: saved))
+        XCTAssertEqual(next.adoptedTextSource?.text, second.originalText)
+        XCTAssertEqual(next.originalText, original.originalText)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(saved)) as? [String: Any])
+        json.removeValue(forKey: "adoptedTextSource")
+        let legacy = try JSONDecoder().decode(JourneyEntry.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(legacy.adoptedTextSource); XCTAssertEqual(legacy.text, saved.text)
+    }
     func testTextAdoptionPreservesOriginalAndRequiresFreshReviewAcrossReload() throws {
         var entry = JourneyEntry(); entry.sourceID = "synthetic:message"
         entry.originalRole = "user"; entry.originalText = "Synthetic original"
