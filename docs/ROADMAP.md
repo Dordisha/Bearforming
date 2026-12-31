@@ -262,3 +262,8 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 ## December 30 increment
 - [x] Selected alternative text provenance retained and displayed separately from original evidence; synthetic edit/reload/reimport/second-selection/legacy coverage added.
 - [ ] Final CI, guarded progression and owner-approved native acceptance remain outstanding; existing BF-T17 provenance refinement awaits vetting.
+
+## December 31 validation closure
+- [x] Direct final-version CI logs confirm 168 tests passed, zero failures and unsigned simulator SDK BUILD SUCCEEDED for combined import adoption/provenance work.
+- [x] Saved commit/tree/job evidence and January release gates; no additional app changes or duplicate tests needed.
+- [ ] Guarded progression and owner-approved native acceptance remain outstanding; all 20 native proposals are unexecuted and awaiting vetting.
