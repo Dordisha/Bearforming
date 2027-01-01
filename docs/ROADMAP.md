@@ -267,3 +267,7 @@ Source completion is distinct from verified behavior. Local Linux cannot run Xco
 - [x] Direct final-version CI logs confirm 168 tests passed, zero failures and unsigned simulator SDK BUILD SUCCEEDED for combined import adoption/provenance work.
 - [x] Saved commit/tree/job evidence and January release gates; no additional app changes or duplicate tests needed.
 - [ ] Guarded progression and owner-approved native acceptance remain outstanding; all 20 native proposals are unexecuted and awaiting vetting.
+
+## January 1 increment
+- [x] Previous-performance reference excludes invalid/nonfinite quantities and dates without changing saved history/drafts; two synthetic regressions added.
+- [ ] Final CI, guarded progression and approved native acceptance remain outstanding; existing BF-T14 refinement awaits owner vetting.

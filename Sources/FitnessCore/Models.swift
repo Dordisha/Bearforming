@@ -460,11 +460,14 @@ public struct FitnessState: Codable, Equatable {
         return hasPrimary
     }
     public func previousPerformance(for name: String, now: Date = Date()) -> Exercise? {
+        guard now.timeIntervalSince1970.isFinite else { return nil }
         var latest: Exercise?
         var latestCompletion: Date?
         for exercise in history.flatMap(\.exercises) where exercise.name == name {
             let completed = exercise.sets.filter { set in
-                guard let date = set.completedAt else { return false }
+                guard let date = set.completedAt, date.timeIntervalSince1970.isFinite,
+                      (1...999).contains(set.reps), set.weight.isFinite,
+                      (0...9999).contains(set.weight) else { return false }
                 return date <= now
             }
             guard let date = completed.compactMap(\.completedAt).max() else { continue }
